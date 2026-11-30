@@ -26,16 +26,12 @@
    "width": 4000
   },
   {
-   "file": "File:CCTV Headquarters 1.jpg",
-   "width": 4000
-  },
-  {
    "file": "File:VM Beijing 3rd Ring Road and CCTV Headquarters 4518.jpg",
    "width": 2048
   },
   {
-   "file": "File:CCTV Headquarters 5.jpg",
-   "width": 3000
+   "file": "File:CCTV Headquarters 1.jpg",
+   "width": 4000
   },
   {
    "file": "File:CCTV Headquarters 6.jpg",
@@ -46,8 +42,12 @@
    "width": 5167
   },
   {
-   "file": "File:CCTV Headquarters 2.jpg",
-   "width": 4000
+   "file": "File:CCTV Headquarters 5.jpg",
+   "width": 3000
+  },
+  {
+   "file": "File:VM Beijing 3rd Ring Road and CCTV Headquarters 4517.jpg",
+   "width": 2048
   }
  ],
  "Fehmarnsund Bridge": [
@@ -80,23 +80,23 @@
    "width": 2560
   },
   {
-   "file": "File:Fehmarnsundbrücke - P1020728.JPG",
-   "width": 2560
-  },
-  {
    "file": "File:Fehmarnsundbrücke (148133175).jpeg",
    "width": 2048
+  },
+  {
+   "file": "File:Fehmarnsundbrücke - P1020728.JPG",
+   "width": 2560
   },
   {
    "file": "File:Fehmarnsundbrücke 057a.jpg",
    "width": 2304
   },
   {
-   "file": "File:Fehmarnsundbrücke 064a.jpg",
-   "width": 1728
+   "file": "File:Fehmarnsundbrücke - P1020727.JPG",
+   "width": 2560
   },
   {
-   "file": "File:Fehmarnsundbrücke - P1020727.JPG",
+   "file": "File:Fehmarnsundbrücke - P1020725.JPG",
    "width": 2560
   }
  ],
@@ -178,12 +178,12 @@
    "width": 5181
   },
   {
-   "file": "File:Quebec bridge pont de quebec.jpg",
-   "width": 601
-  },
-  {
    "file": "File:Le Pont De Québec (60782268).jpeg",
    "width": 2048
+  },
+  {
+   "file": "File:Quebec bridge pont de quebec.jpg",
+   "width": 601
   },
   {
    "file": "File:Pont de Québec-gb2010.JPG",
@@ -279,12 +279,12 @@
    "width": 4912
   },
   {
-   "file": "File:Stonecutters' Bridge.jpg",
-   "width": 2500
-  },
-  {
    "file": "File:Stonecutters Bridge 14-04-2017.jpg",
    "width": 3264
+  },
+  {
+   "file": "File:Stonecutters' Bridge.jpg",
+   "width": 2500
   },
   {
    "file": "File:Stonecutters Bridge (7278414304).jpg",
@@ -333,24 +333,24 @@
    "width": 1600
   },
   {
-   "file": "File:Sundial Bridge At Turtle Bay Redding CA. - panoramio.jpg",
-   "width": 2592
-  },
-  {
    "file": "File:Sundial Bridge Redding 04.jpg",
    "width": 5184
+  },
+  {
+   "file": "File:Sundial Bridge At Turtle Bay Redding CA. - panoramio.jpg",
+   "width": 2592
   },
   {
    "file": "File:Sundial Bridge Redding 06.jpg",
    "width": 3456
   },
   {
-   "file": "File:Sundial Bridge at Turtle Bay 2009 - Flickr 06.jpg",
-   "width": 2126
+   "file": "File:Sundial Bridge - Redding, California (8796641170).jpg",
+   "width": 3072
   },
   {
-   "file": "File:Sundial Bridge Redding 03.jpg",
-   "width": 5184
+   "file": "File:Sundial Bridge - Redding, California (8796670256).jpg",
+   "width": 3072
   }
  ],
  "Ting Kau Bridge": [
@@ -391,16 +391,16 @@
    "width": 4000
   },
   {
+   "file": "File:Ting Kau Bridge 20160308.JPG",
+   "width": 3264
+  },
+  {
    "file": "File:HK Ting Kau Bridge n beach.JPG",
    "width": 960
   },
   {
-   "file": "File:Ting Kau Bridge - panoramio.jpg",
-   "width": 2000
-  },
-  {
-   "file": "File:Ting Kau Bridge 20160308.JPG",
-   "width": 3264
+   "file": "File:Ting Kau Bridge 2020.jpg",
+   "width": 4624
   }
  ]
 }
