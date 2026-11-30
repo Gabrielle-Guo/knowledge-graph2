@@ -783,7 +783,7 @@ async function copyText(text, okMsg) {
   catch (e) { const ta = $('copy-text'); if (ta) { ta.value = text; ta.hidden = false; ta.focus(); ta.select(); toast('Press Ctrl+C or ⌘C to copy the selected text.'); } }
 }
 // ---------- GitHub copy: submit changes as a pull request ----------
-const REPO = (() => { const h = location.hostname.match(/^([^.]+)\.github\.io$/i), seg = location.pathname.split('/').filter(Boolean)[0]; return h && seg ? `${h[1]}/${seg}` : 'Gabrielle-Guo/knowledge-graph2'; })();
+const REPO = (() => { const h = location.hostname.match(/^([^.]+)\.github\.io$/i), seg = location.pathname.split('/').filter(Boolean)[0]; return h && seg ? `${h[1]}/${seg}` : 'Starive/knowledge-graph'; })();
 function submission() {
   const st = JSON.parse(JSON.stringify(state)); st.savedAt = new Date().toISOString();
   const strip = o => { if (o.img && o.img.credit && String(o.img.src || '').startsWith('photos/')) delete o.img; };
