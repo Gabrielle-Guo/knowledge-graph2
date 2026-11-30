@@ -1,0 +1,1160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+</head>
+<body>
+<title>Equilibrium Case Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style id="css">
+/* Layout: case list on the left; each case runs as a left-to-right chain of stages (2D prototype → first-step transformation → In-Between State → Materialize → Built case), each stage holding a form and a force diagram on paper-white boards; a full-screen drawing board opens for any diagram; a compare view lines the cases up to find rules. Diagram boards stay paper-white in both themes because they are print figures. */
+:root {
+  --bg: #e9ecf0;
+  --surface: #ffffff;
+  --surface-2: #f3f5f8;
+  --ink: #1a1e24;
+  --ink-2: #5a6370;
+  --line: #d4d9e0;
+  --accent: #5a44c8;
+  --accent-soft: #ece9fb;
+  --warn: #b86a12;
+  --ok: #1e7a4c;
+  --danger: #b4232c;
+  --comp: #2f6fd6;
+  --tens: #c8323a;
+  --load: #22a05a;
+  --f-ui: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #121519; --surface: #1b1f25; --surface-2: #242a32; --ink: #e5e8ec; --ink-2: #9aa3ae; --line: #313840; --accent: #a594ff; --accent-soft: #2a2647; --warn: #f0a24e; --ok: #5fd39a; --danger: #ff7c83; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #121519; --surface: #1b1f25; --surface-2: #242a32; --ink: #e5e8ec; --ink-2: #9aa3ae; --line: #313840; --accent: #a594ff; --accent-soft: #2a2647; --warn: #f0a24e; --ok: #5fd39a; --danger: #ff7c83; color-scheme: dark; }
+[hidden] { display: none !important; }
+html { box-sizing: border-box; height: 100%; }
+*, *::before, *::after { box-sizing: inherit; }
+body { height: 100%; margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-size: 14px; }
+#root { height: 100%; display: flex; flex-direction: column; }
+button, .btn { font: inherit; font-size: 13px; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; min-height: 30px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; line-height: 1.2; white-space: nowrap; }
+button:hover, .btn:hover { border-color: var(--ink-2); }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, .btn:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+button.primary { background: var(--ink); border-color: var(--ink); color: var(--surface); font-weight: 600; }
+button.danger { color: var(--danger); }
+button.quiet { background: transparent; border-color: transparent; color: var(--ink-2); }
+button.quiet:hover { border-color: var(--line); color: var(--ink); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+input[type="text"], input[type="number"], select, textarea { font: inherit; font-size: 14px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; width: 100%; min-width: 0; }
+textarea { resize: vertical; line-height: 1.4; }
+input[type="range"] { width: 100%; accent-color: var(--accent); }
+kbd { font-family: var(--f-mono); font-size: 11px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; background: var(--surface-2); }
+.mono { font-family: var(--f-mono); }
+.note { font-size: 12.5px; color: var(--ink-2); line-height: 1.45; margin: 0; }
+.kicker { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2); font-weight: 500; }
+.field { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--ink-2); min-width: 0; }
+
+/* top bar */
+.bar { background: var(--surface); border-bottom: 1px solid var(--line); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 8px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.brand { font-weight: 600; font-size: 15px; letter-spacing: -.01em; white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; }
+.brand svg { flex: none; }
+.tabs { display: flex; gap: 4px; }
+.grp { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+.status { margin-left: auto; font-size: 12.5px; color: var(--ink-2); white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.status.dirty::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
+
+/* main split */
+main { flex: 1; min-height: 0; display: grid; grid-template-columns: 250px minmax(0, 1fr); }
+.side { background: var(--surface); border-right: 1px solid var(--line); overflow-y: auto; padding: 14px 12px 20px max(12px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 10px; }
+.side h2 { font-size: 12px; margin: 0 4px; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-2); font-weight: 600; display: flex; justify-content: space-between; }
+.clist { display: flex; flex-direction: column; gap: 4px; }
+.citem { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 10px; align-items: center; text-align: left; padding: 6px; border-radius: 8px; border: 1px solid transparent; background: transparent; white-space: normal; justify-content: stretch; min-height: 0; }
+.citem:hover { background: var(--surface-2); border-color: var(--line); }
+.citem[aria-current="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.citem .mini { width: 58px; height: 44px; background: #fff; border: 1px solid var(--line); border-radius: 5px; display: block; }
+.citem b { display: block; font-size: 13.5px; font-weight: 600; overflow-wrap: anywhere; }
+.citem small { display: block; color: var(--ink-2); font-size: 12px; }
+.dots { display: inline-flex; gap: 3px; margin-top: 3px; }
+.dots i { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--ink-2); display: inline-block; }
+.dots i.on { background: var(--ink-2); }
+.dots i.ok { background: var(--ok); border-color: var(--ok); }
+.dots i.bad { background: var(--warn); border-color: var(--warn); }
+.view { min-width: 0; overflow-y: auto; padding: 18px max(16px, env(safe-area-inset-right, 0px)) 40px 20px; display: flex; flex-direction: column; gap: 18px; }
+
+/* case header */
+.chead { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, .6fr) minmax(0, 1fr) minmax(0, 1.2fr) auto; gap: 10px; align-items: end; }
+.chead .name input { font-size: 20px; font-weight: 600; padding: 6px 8px; }
+.pathline { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 13px; color: var(--ink-2); }
+.pathline input { max-width: 560px; }
+
+/* the chain */
+.chain-wrap { overflow-x: auto; padding-bottom: 6px; }
+.chain { display: grid; grid-template-columns: minmax(205px, 1fr) 104px minmax(205px, 1fr) 104px minmax(205px, 1fr) 104px minmax(205px, 1fr); align-items: stretch; min-width: 1150px; }
+.stage { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.stage .shead { display: flex; flex-direction: column; gap: 4px; }
+.stage .shead input { font-weight: 600; font-size: 14.5px; }
+.tiles { display: flex; flex-direction: column; gap: 8px; }
+.tile { position: relative; border: 1px solid var(--line); border-radius: 8px; background: #ffffff; aspect-ratio: 4 / 3; overflow: hidden; max-width: 100%; }
+.tile > svg, .tile > img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.tile .tlabel { position: absolute; left: 8px; top: 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: #5a6370; font-weight: 600; background: rgba(255, 255, 255, .85); padding: 1px 5px; border-radius: 4px; pointer-events: none; }
+.tile .badge { position: absolute; right: 6px; top: 6px; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 999px; pointer-events: none; }
+.badge.ok { background: #e3f4ea; color: #1e7a4c; }
+.badge.bad { background: #fbeedd; color: #9a5608; }
+.badge.mid { background: #eef0f3; color: #4c5561; }
+.tile .open { position: absolute; inset: 0; border: 0; background: transparent; border-radius: 0; cursor: pointer; }
+.tile .open:hover { background: rgba(90, 68, 200, .06); }
+.tile .empty { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 6px; align-items: center; justify-content: center; padding: 10px; text-align: center; }
+.tile .empty p { margin: 0; color: #5a6370; font-size: 12.5px; }
+.tile .empty button { background: #f3f5f8; color: #1a1e24; border-color: #d4d9e0; }
+.stage textarea { font-size: 13px; }
+.link { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 0 6px; position: relative; }
+.link::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 6px; margin-top: -3px; background: #c4c8ce; border-radius: 3px; z-index: 0; }
+.link.mat::before { background: #2a2e33; height: 3px; margin-top: -1.5px; }
+.link > * { position: relative; z-index: 1; }
+.link textarea { text-align: center; font-family: var(--f-mono); font-size: 12px; line-height: 1.3; padding: 5px 6px; border-radius: 10px; background: #c4c8ce; color: #23272d; border-color: #b3b8bf; resize: none; }
+.link textarea::placeholder { color: #5a6370; }
+.link .lab { font-size: 10.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-2); background: var(--bg); padding: 0 4px; border-radius: 3px; }
+.link .matpill { background: #111; color: #fff; font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+.matbox { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--line); padding-top: 10px; }
+.matbox input { font-size: 13px; padding: 5px 7px; }
+.intent { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.intent .grid6 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.section-title { font-size: 12px; margin: 0; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-2); font-weight: 600; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* compare */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.card h2 { font-size: 17px; margin: 0; font-weight: 600; text-wrap: balance; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 860px; font-size: 13px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); font-weight: 600; }
+td .cmd { font-family: var(--f-mono); font-size: 12px; }
+.chip { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); white-space: nowrap; }
+.chip.c { color: var(--comp); border-color: color-mix(in srgb, var(--comp) 45%, var(--line)); }
+.chip.t { color: var(--tens); border-color: color-mix(in srgb, var(--tens) 45%, var(--line)); }
+.cmp-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; }
+.heat { display: grid; gap: 3px; font-size: 11.5px; }
+.heat .hc { height: 38px; border-radius: 4px; border: 1px solid var(--line); display: grid; place-items: center; font-family: var(--f-mono); font-size: 12px; cursor: pointer; padding: 0; min-height: 0; }
+.heat .hl { font-size: 11.5px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; align-self: center; }
+.heat .hl.top { writing-mode: vertical-rl; transform: rotate(180deg); align-self: end; justify-self: center; max-height: 120px; }
+.heat { max-width: 560px; }
+.heat .hc[aria-pressed="true"] { outline: 2px solid var(--accent); }
+.rels { display: flex; flex-direction: column; gap: 8px; }
+.rel { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); }
+.rel .k { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-2); font-weight: 600; }
+.rel p { margin: 3px 0 0; font-size: 13.5px; }
+.rules { display: flex; flex-direction: column; gap: 10px; }
+.rule { border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.rule .top { display: grid; grid-template-columns: minmax(0, 1fr) 150px auto; gap: 8px; align-items: start; }
+.toggles { display: flex; flex-wrap: wrap; gap: 6px; }
+.toggles button { font-size: 12px; min-height: 26px; padding: 2px 9px; border-radius: 999px; }
+.st-holds { color: var(--ok); }
+.st-rejected { color: var(--danger); }
+
+/* drawing board */
+.ed { position: fixed; inset: 0; z-index: 30; background: var(--bg); display: flex; flex-direction: column; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.ed-bar { background: var(--surface); border-bottom: 1px solid var(--line); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 8px; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.ed-title { font-weight: 600; font-size: 15px; min-width: 0; overflow-wrap: anywhere; }
+.ed-title small { display: block; font-weight: 400; color: var(--ink-2); font-size: 12px; }
+.ed-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 64px minmax(0, 1fr) 320px; }
+.tools { background: var(--surface); border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; padding: 8px 6px; overflow-y: auto; padding-left: max(6px, env(safe-area-inset-left, 0px)); }
+.tools button { flex-direction: column; gap: 2px; padding: 6px 2px; font-size: 10.5px; min-height: 48px; width: 100%; }
+.tools button svg { width: 22px; height: 22px; }
+.board-wrap { position: relative; min-width: 0; min-height: 0; padding: 14px; display: flex; }
+#edc { flex: 1; width: 100%; height: 100%; background: #ffffff; border: 1px solid var(--line); border-radius: 8px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.ed-hint { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--ink); color: var(--surface); font-size: 12.5px; padding: 6px 12px; border-radius: 999px; pointer-events: none; max-width: calc(100% - 40px); text-align: center; }
+.ed-side { background: var(--surface); border-left: 1px solid var(--line); overflow-y: auto; padding: 14px max(14px, env(safe-area-inset-right, 0px)) 24px 14px; display: flex; flex-direction: column; gap: 16px; }
+.ed-side .sec { display: flex; flex-direction: column; gap: 8px; }
+.ed-side .sec + .sec { border-top: 1px solid var(--line); padding-top: 14px; }
+.ed-side h3 { font-size: 12px; margin: 0; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-2); font-weight: 600; }
+.cmdgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.cmdgrid button { white-space: normal; text-align: left; justify-content: flex-start; font-size: 12.5px; }
+.inline { display: grid; grid-template-columns: minmax(0, 1fr) 72px; gap: 6px; align-items: center; }
+.result { border-radius: 8px; padding: 10px 12px; font-size: 13px; line-height: 1.45; }
+.result.ok { background: color-mix(in srgb, var(--ok) 14%, var(--surface)); }
+.result.bad { background: color-mix(in srgb, var(--warn) 16%, var(--surface)); }
+.result.mid { background: var(--surface-2); }
+.result b { display: block; margin-bottom: 2px; }
+.flist { font-family: var(--f-mono); font-size: 12px; display: grid; grid-template-columns: auto 1fr auto; gap: 2px 10px; }
+.legend-k { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--ink-2); }
+.legend-k span { display: inline-flex; align-items: center; gap: 5px; }
+.legend-k i { width: 18px; height: 3px; display: inline-block; border-radius: 2px; }
+.toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--surface); padding: 9px 16px; border-radius: 8px; font-size: 13.5px; max-width: calc(100% - 32px); box-shadow: 0 6px 20px rgba(0, 0, 0, .25); z-index: 50; }
+
+@media (max-width: 900px) {
+  html, body, #root { height: auto; }
+  main { display: block; }
+  .side { border-right: 0; border-bottom: 1px solid var(--line); padding: 10px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); }
+  .clist { flex-direction: row; overflow-x: auto; padding-bottom: 4px; }
+  .citem { min-width: 210px; }
+  .view { padding: 16px max(16px, env(safe-area-inset-right, 0px)) 40px max(16px, env(safe-area-inset-left, 0px)); }
+  .chead { grid-template-columns: 1fr 1fr; }
+  .chead .name { grid-column: 1 / -1; }
+  .chain { display: flex; flex-direction: column; min-width: 0; gap: 0; }
+  .link { padding: 10px 0; min-height: 70px; }
+  .link::before { left: 50%; right: auto; top: 0; bottom: 0; width: 6px; height: auto; margin: 0 0 0 -3px; }
+  .link.mat::before { width: 3px; margin-left: -1.5px; height: auto; }
+  .link input { max-width: 220px; }
+  .intent .grid6, .cmp-grid { grid-template-columns: 1fr; }
+  .rule .top { grid-template-columns: 1fr; }
+  .ed { overflow-y: auto; }
+  .ed-body { display: flex; flex-direction: column; }
+  .tools { flex-direction: row; border-right: 0; border-bottom: 1px solid var(--line); overflow-x: auto; padding: 6px max(10px, env(safe-area-inset-left, 0px)); }
+  .tools button { width: 62px; flex: none; }
+  .board-wrap { height: 62vh; flex: none; }
+  .ed-side { border-left: 0; border-top: 1px solid var(--line); overflow: visible; }
+  .status { margin-left: 0; }
+}
+@media (prefers-reduced-motion: no-preference) { button { transition: border-color .12s, background-color .12s; } }
+</style>
+
+<div id="root">
+  <header class="bar">
+    <span class="brand"><svg width="22" height="18" viewBox="0 0 22 18" aria-hidden="true"><path d="M2 15 L11 3 L20 15" fill="none" stroke="#2f6fd6" stroke-width="2.2" stroke-linejoin="round"/><path d="M2 15 H20" stroke="#c8323a" stroke-width="2"/><path d="M11 0 V6" stroke="#22a05a" stroke-width="1.6"/></svg>Equilibrium Case Lab</span>
+    <div class="tabs" role="tablist" aria-label="View">
+      <button id="tab-cases" role="tab" data-act="view-cases" aria-pressed="true">Cases</button>
+      <button id="tab-compare" role="tab" data-act="view-compare" aria-pressed="false">Compare and rules</button>
+    </div>
+    <div class="grp">
+      <button id="b-undo" data-act="undo" disabled title="Undo (Ctrl/⌘ Z)">Undo</button>
+      <button id="b-redo" data-act="redo" disabled title="Redo (Ctrl/⌘ Shift Z)">Redo</button>
+    </div>
+    <div class="grp">
+      <button data-act="export-sheet-png" title="The current case as one figure">Case sheet PNG</button>
+      <button data-act="export-sheet-svg">SVG</button>
+      <button data-act="export-json">JSON</button>
+      <label class="btn" title="Load cases exported as JSON"><input id="f-import" type="file" accept="application/json,.json" hidden>Import</label>
+    </div>
+    <span id="status" class="status">Saved version</span>
+    <button id="b-save" class="primary" data-act="save" disabled title="Saving works on the published page">Save version</button>
+  </header>
+  <main>
+    <aside class="side" aria-label="Cases">
+      <h2><span>Cases</span><span id="ccount" class="mono">0 / 10</span></h2>
+      <div class="clist" id="clist"></div>
+      <button id="b-add" data-act="add-case">Add case</button>
+    </aside>
+    <section class="view" id="view"></section>
+  </main>
+
+  <div class="ed" id="ed" hidden role="dialog" aria-modal="true" aria-labelledby="ed-title">
+    <div class="ed-bar">
+      <div class="ed-title" id="ed-title">Form diagram</div>
+      <div class="grp">
+        <button id="e-undo" data-ed="undo" disabled>Undo</button>
+        <button id="e-redo" data-ed="redo" disabled>Redo</button>
+      </div>
+      <div class="legend-k" aria-hidden="true"><span><i style="background:#2f6fd6"></i>Compression</span><span><i style="background:#c8323a"></i>Tension</span><span><i style="background:#22a05a"></i>Load</span></div>
+      <span style="margin-left:auto"></span>
+      <button data-ed="cancel">Cancel</button>
+      <button class="primary" data-ed="done">Done</button>
+    </div>
+    <div class="ed-body">
+      <div class="tools" id="tools" role="toolbar" aria-label="Drawing tools"></div>
+      <div class="board-wrap">
+        <svg id="edc" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid meet" aria-label="Drawing board"></svg>
+        <div class="ed-hint" id="ed-hint"></div>
+      </div>
+      <div class="ed-side" id="ed-side"></div>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</div>
+<script type="application/json" id="lab-data">{"v": 1, "savedAt": "", "cases": [], "rules": []}</script>
+<script id="app">
+(() => {
+'use strict';
+// ---------- page source, captured before rendering (used to save a new version) ----------
+const SRC = {
+  pre: '<title>Equilibrium Case Lab</title><meta name="claude:viewport-fit-sides" content="cover"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">',
+  css: document.getElementById('css').textContent,
+  shell: document.getElementById('root').outerHTML,
+  app: document.getElementById('app').textContent
+};
+const RESET = ':root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}';
+const SC = '</' + 'script>';
+const DKEY = 'equilibrium-case-lab-draft-v1';
+const MAXC = 10;
+
+// ---------- capabilities ----------
+const use = n => (window.claude && typeof window.claude.use === 'function') ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
+const CAP = {artifact: undefined, assets: undefined, downloads: undefined};
+let readOnly = false;
+let inFrame = true; try { inFrame = window.self !== window.top; } catch (e) { inFrame = true; }
+['artifact', 'assets', 'downloads'].forEach(k => use(k).then(v => { CAP[k] = v; capsUI(); }));
+
+// SOLVER-START
+// 2D pin-jointed equilibrium. Tension positive. Loads are force vectors at nodes (screen axes: y down).
+// Drawn diagrams are never exact, so a node counts as balanced when what is left over is under 2% of the largest load.
+function solveDiagram(d) {
+  const nodes = d.nodes || [], members = (d.members || []).filter(m => m.k !== 'l'), loads = d.loads || [];
+  if (!members.length) return {status: 'empty'};
+  const idx = {}; nodes.forEach((n, i) => { idx[n.id] = i; });
+  const cols = [];
+  members.forEach(m => { if (idx[m.a] !== undefined && idx[m.b] !== undefined) cols.push({type: 'm', id: m.id, m}); });
+  nodes.forEach(n => { if (n.sup === 'pin') { cols.push({type: 'rx', node: n.id}); cols.push({type: 'ry', node: n.id}); } else if (n.sup === 'roller') cols.push({type: 'ry', node: n.id}); });
+  const R = nodes.length * 2, C = cols.length;
+  const A = Array.from({length: R}, () => new Array(C).fill(0)), b = new Array(R).fill(0);
+  cols.forEach((c, j) => {
+    if (c.type === 'm') {
+      const a = nodes[idx[c.m.a]], z = nodes[idx[c.m.b]];
+      const L = Math.hypot(z.x - a.x, z.y - a.y) || 1, ux = (z.x - a.x) / L, uy = (z.y - a.y) / L;
+      A[2 * idx[a.id]][j] += ux; A[2 * idx[a.id] + 1][j] += uy;
+      A[2 * idx[z.id]][j] -= ux; A[2 * idx[z.id] + 1][j] -= uy;
+    } else if (c.type === 'rx') A[2 * idx[c.node]][j] = 1;
+    else A[2 * idx[c.node] + 1][j] = 1;
+  });
+  let maxLoad = 0;
+  loads.forEach(l => { const i = idx[l.n]; if (i === undefined) return; b[2 * i] -= l.fx; b[2 * i + 1] -= l.fy; maxLoad = Math.max(maxLoad, Math.hypot(l.fx, l.fy)); });
+  // rank of the equilibrium matrix (how many independent equations the members and supports can satisfy)
+  const M = A.map(r => r.slice()); let rank = 0;
+  for (let j = 0; j < C && rank < R; j++) {
+    let p = rank, best = Math.abs(M[rank][j]);
+    for (let i = rank + 1; i < R; i++) if (Math.abs(M[i][j]) > best) { best = Math.abs(M[i][j]); p = i; }
+    if (best < 1e-9) continue;
+    [M[rank], M[p]] = [M[p], M[rank]];
+    for (let i = rank + 1; i < R; i++) { const f = M[i][j] / M[rank][j]; if (f) for (let k = j; k < C; k++) M[i][k] -= f * M[rank][k]; }
+    rank++;
+  }
+  // least squares: (A^T A + eps I) x = A^T b
+  const N = Array.from({length: C}, () => new Array(C + 1).fill(0));
+  for (let i = 0; i < C; i++) { for (let k = i; k < C; k++) { let s = 0; for (let r = 0; r < R; r++) s += A[r][i] * A[r][k]; N[i][k] = s; N[k][i] = s; } let s = 0; for (let r = 0; r < R; r++) s += A[r][i] * b[r]; N[i][C] = s; N[i][i] += 1e-10; }
+  for (let j = 0; j < C; j++) {
+    let p = j; for (let i = j + 1; i < C; i++) if (Math.abs(N[i][j]) > Math.abs(N[p][j])) p = i;
+    [N[j], N[p]] = [N[p], N[j]]; const pv = N[j][j] || 1e-12;
+    for (let k = j; k <= C; k++) N[j][k] /= pv;
+    for (let i = 0; i < C; i++) if (i !== j) { const f = N[i][j]; if (f) for (let k = j; k <= C; k++) N[i][k] -= f * N[j][k]; }
+  }
+  const x = N.map(r => r[C]);
+  const tol = Math.max(1e-9, 0.02 * maxLoad);
+  const resid = {}; let worst = 0;
+  for (let i = 0; i < nodes.length; i++) {
+    let rx = -b[2 * i], ry = -b[2 * i + 1];
+    for (let j = 0; j < C; j++) { rx += A[2 * i][j] * x[j]; ry += A[2 * i + 1][j] * x[j]; }
+    const r = Math.hypot(rx, ry); if (r > tol) resid[nodes[i].id] = r; worst = Math.max(worst, r);
+  }
+  const forces = {}, mismatches = [], fz = Math.max(1e-9, 0.005 * maxLoad);
+  cols.forEach((c, j) => {
+    if (c.type !== 'm') return;
+    let f = x[j]; if (Math.abs(f) < fz) f = 0; forces[c.id] = f;
+    if ((c.m.k === 'c' && f > 0) || (c.m.k === 't' && f < 0)) mismatches.push(c.id);
+  });
+  const reactions = {}; cols.forEach((c, j) => { if (c.type !== 'm') { reactions[c.node] = reactions[c.node] || {x: 0, y: 0}; reactions[c.node][c.type === 'rx' ? 'x' : 'y'] = x[j]; } });
+  const status = worst > tol ? 'unbalanced' : (rank < C ? 'indeterminate' : 'balanced');
+  return {status, forces, reactions, mismatches, resid, rank, unknowns: C, equations: R, redundant: C - rank, worst, tol};
+}
+// SOLVER-END
+
+// ---------- state ----------
+const embedded = JSON.parse(document.getElementById('lab-data').textContent);
+let state = embedded, restored = false;
+try {
+  const d = JSON.parse(localStorage.getItem(DKEY) || 'null');
+  if (d && d.base === embedded.savedAt && d.state && Array.isArray(d.state.cases)) { state = d.state; restored = true; }
+} catch (e) { /* storage unavailable */ }
+state.cases = state.cases || []; state.rules = state.rules || [];
+let dirty = restored, baseKey = embedded.savedAt, view = 'cases', curId = (state.cases[0] || {}).id || null;
+const undoS = [], redoS = []; let lastKey = null, lastT = 0;
+let pairSel = null;
+
+const STAGES = [['proto', '2D prototype'], ['first', 'First-step transformation'], ['ib', 'In-Between State'], ['built', 'Built case']];
+const PROTOS = [['TA', 'Triangular arch'], ['TC', 'Triangular cable'], ['AC', 'Arch-cable'], ['BM', 'Beam'], ['AR', 'Arch'], ['CB', 'Cable'], ['TR', 'Truss'], ['FR', 'Frame'], ['CT', 'Cable truss'], ['PA', 'Parabolic arch'], ['PC', 'Parabolic cable']];
+const PNAME = Object.fromEntries(PROTOS);
+const DUAL = {TA: 'TC', TC: 'TA', AR: 'CB', CB: 'AR', PA: 'PC', PC: 'PA', AC: 'CT', CT: 'AC'};
+const INTENT = [['function', 'Function'], ['experience', 'Experience'], ['site', 'Site context'], ['geometry', 'Global geometry'], ['pattern', 'Local pattern'], ['material', 'Materials']];
+const CMD_WORDS = ['mirror', 'scale', 'rotate', 'array', 'revolve', 'radial', 'split', 'stack', 'taper', 'hang', 'subdivide', 'translate', 'extrude', 'remove', 'add', 'loop', 'prestress', 'fix', 'wrap', 'branch', 'offset'];
+const MAT_WORDS = ['steel', 'stainless', 'iron', 'concrete', 'timber', 'wood', 'stone', 'brick', 'masonry', 'glass', 'cable', 'fabric', 'membrane', 'aluminium', 'aluminum', 'composite'];
+const COL = {c: '#2f6fd6', t: '#c8323a', u: '#8a929c', l: '#22a05a'};
+const LS = 60; // drawing units per unit of force in form diagrams
+
+// ---------- helpers ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+const r1 = v => Math.round(v * 10) / 10;
+const uid = p => p + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36);
+const clone = o => JSON.parse(JSON.stringify(o));
+const emptyDiagram = () => ({nodes: [], members: [], loads: [], img: null, check: null});
+const emptyCase = () => ({id: uid('c'), name: 'New case', year: '', place: '', proto: 'AC', path: '',
+  stages: Object.fromEntries(STAGES.map(([k, l]) => [k, {title: '', form: emptyDiagram(), force: emptyDiagram(), photo: null, note: ''}])),
+  cmds: {first: '', ib: '', mat: {material: '', section: '', skin: ''}}, intent: Object.fromEntries(INTENT.map(([k]) => [k, '']))});
+const curCase = () => state.cases.find(c => c.id === curId) || null;
+const imgSrc = im => im ? (im.asset ? '/_blob/' + im.asset : im.src) : null;
+const safeSrc = s => (s && (s.startsWith('data:image/') || s.startsWith('/_blob/') || s.startsWith('blob:'))) ? s : '';
+let toastT = 0;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 3800); }
+const hasDrawing = d => d && ((d.members && d.members.length) || (d.nodes && d.nodes.length) || d.img);
+
+// ---------- diagram drawing (shared by thumbnails, board, export) ----------
+function bounds(d) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const add = (x, y) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); };
+  (d.nodes || []).forEach(n => { add(n.x, n.y); if (n.sup) add(n.x, n.y + 22); });
+  const byN = Object.fromEntries((d.nodes || []).map(n => [n.id, n]));
+  (d.loads || []).forEach(l => { const n = byN[l.n]; if (n) add(n.x - l.fx * LS, n.y - l.fy * LS); });
+  if (d.img) { add(d.img.x, d.img.y); add(d.img.x + d.img.w, d.img.y + d.img.h); }
+  if (x0 === Infinity) return {x: 0, y: 0, w: 800, h: 600};
+  return {x: x0, y: y0, w: Math.max(1, x1 - x0), h: Math.max(1, y1 - y0)};
+}
+function supportGlyph(n) {
+  if (n.sup === 'pin') return `<path d="M${n.x},${n.y + 3} l-9,14 h18 Z" fill="#5b636e"/><path d="M${n.x - 13},${n.y + 19} h26" stroke="#5b636e" stroke-width="2"/>`;
+  if (n.sup === 'roller') return `<path d="M${n.x},${n.y + 3} l-9,12 h18 Z" fill="#5b636e"/><circle cx="${n.x - 5}" cy="${n.y + 19}" r="3" fill="#5b636e"/><circle cx="${n.x + 5}" cy="${n.y + 19}" r="3" fill="#5b636e"/>`;
+  return '';
+}
+function diagramMarkup(d, opt = {}) {
+  const byN = Object.fromEntries((d.nodes || []).map(n => [n.id, n]));
+  const k = opt.k || 1; // stroke scale for thumbnails
+  let s = '';
+  const src = opt.srcOverride !== undefined ? opt.srcOverride : safeSrc(imgSrc(d.img));
+  if (d.img && src) s += `<image href="${esc(src)}" x="${r1(d.img.x)}" y="${r1(d.img.y)}" width="${r1(d.img.w)}" height="${r1(d.img.h)}" opacity="${d.img.op ?? 1}" preserveAspectRatio="xMidYMid meet"${opt.live ? ' data-img="1"' : ''}/>`;
+  (d.members || []).forEach(m => {
+    const a = byN[m.a], b = byN[m.b]; if (!a || !b) return;
+    const w = (m.k === 'u' ? 2.4 : 3.6) * k;
+    s += `<line x1="${r1(a.x)}" y1="${r1(a.y)}" x2="${r1(b.x)}" y2="${r1(b.y)}" stroke="${COL[m.k] || COL.u}" stroke-width="${w}" stroke-linecap="round"${m.k === 'u' ? ` stroke-dasharray="${6 * k} ${5 * k}"` : ''}/>`;
+    if (opt.live) s += `<line class="hit" data-m="${m.id}" x1="${r1(a.x)}" y1="${r1(a.y)}" x2="${r1(b.x)}" y2="${r1(b.y)}"/>`;
+  });
+  (d.loads || []).forEach(l => {
+    const n = byN[l.n]; if (!n) return;
+    const tx = n.x - l.fx * LS, ty = n.y - l.fy * LS, L = Math.hypot(n.x - tx, n.y - ty) || 1, ux = (n.x - tx) / L, uy = (n.y - ty) / L;
+    const hx = n.x - ux * 6, hy = n.y - uy * 6, bx = hx - ux * 11, by = hy - uy * 11;
+    s += `<line x1="${r1(tx)}" y1="${r1(ty)}" x2="${r1(bx)}" y2="${r1(by)}" stroke="${COL.l}" stroke-width="${2.6 * k}"/><path d="M${r1(hx)},${r1(hy)} L${r1(bx - uy * 6)},${r1(by + ux * 6)} L${r1(bx + uy * 6)},${r1(by - ux * 6)} Z" fill="${COL.l}"/>`;
+    if (opt.live) s += `<circle class="handle" data-lt="${l.id}" cx="${r1(tx)}" cy="${r1(ty)}" r="7"/><line class="hit" data-l="${l.id}" x1="${r1(tx)}" y1="${r1(ty)}" x2="${r1(n.x)}" y2="${r1(n.y)}"/>`;
+  });
+  (d.nodes || []).forEach(n => {
+    s += supportGlyph(n);
+    s += `<circle cx="${r1(n.x)}" cy="${r1(n.y)}" r="${4.2 * k}" fill="#ffffff" stroke="#2a2e33" stroke-width="${1.6 * k}"${opt.live ? ` data-n="${n.id}"` : ''}/>`;
+  });
+  return s;
+}
+function thumbSVG(d, w = 400, h = 300) {
+  const b = bounds(d), pad = Math.max(24, Math.max(b.w, b.h) * 0.08);
+  let vx = b.x - pad, vy = b.y - pad, vw = b.w + pad * 2, vh = b.h + pad * 2;
+  const ar = w / h; if (vw / vh > ar) { const nh = vw / ar; vy -= (nh - vh) / 2; vh = nh; } else { const nw = vh * ar; vx -= (nw - vw) / 2; vw = nw; }
+  const k = Math.max(1, vw / 600);
+  return `<svg viewBox="${r1(vx)} ${r1(vy)} ${r1(vw)} ${r1(vh)}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect x="${r1(vx)}" y="${r1(vy)}" width="${r1(vw)}" height="${r1(vh)}" fill="#ffffff"/>${diagramMarkup(d, {k})}</svg>`;
+}
+function dominant(d) {
+  if (!d || !d.members) return null;
+  const byN = Object.fromEntries(d.nodes.map(n => [n.id, n]));
+  let c = 0, t = 0;
+  d.members.forEach(m => { const a = byN[m.a], b = byN[m.b]; if (!a || !b) return; const L = Math.hypot(b.x - a.x, b.y - a.y); if (m.k === 'c') c += L; else if (m.k === 't') t += L; });
+  if (!c && !t) return null;
+  return c > t * 1.25 ? 'compression' : t > c * 1.25 ? 'tension' : 'mixed';
+}
+function checkBadge(d) {
+  if (!d || !d.check) return '';
+  const s = d.check.status, mm = d.check.mismatches || 0;
+  if (s === 'balanced' && !mm) return '<span class="badge ok">Balanced</span>';
+  if (s === 'indeterminate' && !mm) return '<span class="badge mid">Balanced, redundant</span>';
+  if (s === 'unbalanced') return '<span class="badge bad">Not balanced</span>';
+  if (mm) return `<span class="badge bad">${mm} colour${mm > 1 ? 's' : ''} disagree</span>`;
+  return '';
+}
+
+// ---------- history and saving ----------
+const snapshot = () => JSON.stringify({cases: state.cases, rules: state.rules});
+function pushHistory(s) { undoS.push(s); if (undoS.length > 60) undoS.shift(); redoS.length = 0; histUI(); }
+function edit(key, fn) { const now = Date.now(); if (!(key && key === lastKey && now - lastT < 1500)) pushHistory(snapshot()); lastKey = key; lastT = now; fn(); markDirty(); }
+function restore(s) { const o = JSON.parse(s); state.cases = o.cases; state.rules = o.rules; if (!curCase()) curId = (state.cases[0] || {}).id || null; render(); markDirty(); }
+function undo() { if (!undoS.length) return; redoS.push(snapshot()); restore(undoS.pop()); lastKey = null; histUI(); }
+function redo() { if (!redoS.length) return; undoS.push(snapshot()); restore(redoS.pop()); lastKey = null; histUI(); }
+function histUI() { $('b-undo').disabled = !undoS.length; $('b-redo').disabled = !redoS.length; }
+let draftT = 0;
+function markDirty() {
+  dirty = true; statusUI();
+  clearTimeout(draftT);
+  draftT = setTimeout(() => { try { localStorage.setItem(DKEY, JSON.stringify({base: baseKey, state})); } catch (e) { /* draft not kept */ } }, 700);
+}
+function statusUI(text) {
+  const el = $('status'); el.classList.toggle('dirty', dirty && !text);
+  el.textContent = text || (readOnly ? 'Read-only view' : dirty ? (window.claude ? 'Unsaved changes' : 'Your edits (kept in this browser)') : (state.savedAt ? 'Saved version' : 'Starting examples'));
+}
+function capsUI() {
+  const b = $('b-save');
+  if (!window.claude) { b.hidden = true; return; }
+  if (readOnly) { b.disabled = true; b.title = 'You can view this page but not save it. Export JSON to keep your edits.'; }
+  else if (CAP.artifact) { b.disabled = false; b.title = 'Save every case, drawing and rule as a new version of this page'; }
+  else { b.disabled = true; b.title = CAP.artifact === undefined ? 'Connecting…' : 'Saving works on the published page'; }
+}
+function buildDocument(st) {
+  const json = JSON.stringify(st).replace(/</g, '\\u003c');
+  return '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>' + RESET + '</style></head><body>'
+    + SRC.pre + '<style id="css">' + SRC.css + '</style>' + SRC.shell
+    + '<script type="application/json" id="lab-data">' + json + SC + '<script id="app">' + SRC.app + SC + '</body></html>';
+}
+async function save() {
+  const art = CAP.artifact; if (!art || readOnly) return;
+  const st = clone(state); st.savedAt = new Date().toISOString();
+  $('b-save').disabled = true; statusUI('Saving…');
+  try {
+    await art.publish(buildDocument(st));
+    try { localStorage.removeItem(DKEY); } catch (e) { /* ignore */ }
+    dirty = false; statusUI('Saved. Reloading…');
+  } catch (err) {
+    const c = err && err.code;
+    if (c === 'conflict') toast('A newer version was saved elsewhere. The page is reloading to it.');
+    else if (['not_writer', 'not_granted', 'consent_required', 'not_declared', 'capability_disabled', 'capability_removed'].includes(c)) { readOnly = true; toast('This view can’t save. Export JSON to keep your edits.'); }
+    else if (c === 'too_large') toast('The page is too large to save. Use smaller images.');
+    else if (c === 'rate_limited') toast('Saving too often. Wait a moment, then save again.');
+    else toast('Saving failed. Try again in a moment.');
+    statusUI(); capsUI();
+  }
+}
+
+// ---------- images ----------
+const toDataURL = blob => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(blob); });
+async function prepImage(file, max) {
+  if (!/^image\/(png|jpeg|webp|gif)$/.test(file.type)) throw new Error('type');
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  const blob = await new Promise(res => c.toBlob(res, file.type === 'image/png' ? 'image/png' : 'image/jpeg', 0.86));
+  return {blob, w: c.width, h: c.height};
+}
+async function storeImage(file) {
+  const assets = CAP.assets;
+  const {blob, w, h} = await prepImage(file, assets ? 1600 : 1000);
+  if (assets) { try { const r = await assets.upload(blob); return {asset: r.id, iw: w, ih: h}; } catch (err) { if (err && err.code === 'too_large') throw new Error('large'); } }
+  return {src: await toDataURL(blob), iw: w, ih: h};
+}
+const imgError = err => err && err.message === 'type' ? 'Use a PNG, JPG, WebP or GIF image.' : err && err.message === 'large' ? 'That image is too large. Try a smaller one.' : 'This image could not be read. Save it as PNG or JPG and try again.';
+
+// ---------- sidebar ----------
+function renderSide() {
+  $('ccount').textContent = `${state.cases.length} / ${MAXC}`;
+  $('b-add').disabled = state.cases.length >= MAXC;
+  $('b-add').title = state.cases.length >= MAXC ? 'Ten cases is the limit for comparing. Remove one to add another.' : 'Add a new case';
+  $('clist').innerHTML = state.cases.map(c => {
+    const dots = STAGES.map(([k]) => { const f = c.stages[k].form; const on = hasDrawing(f) || (k === 'built' && c.stages[k].photo); const ch = f && f.check; const cls = ch ? ((ch.status === 'unbalanced' || ch.mismatches) ? 'bad' : 'ok') : on ? 'on' : ''; return `<i class="${cls}"></i>`; }).join('');
+    const p = c.stages.proto.form;
+    return `<button class="citem" data-act="pick" data-id="${c.id}" aria-current="${view === 'cases' && c.id === curId}">${hasDrawing(p) ? thumbSVG(p, 58, 44).replace('<svg ', '<svg class="mini" ') : '<svg class="mini" viewBox="0 0 58 44"></svg>'}<span><b>${esc(c.name || 'Untitled case')}</b><small>${esc(PNAME[c.proto] || '')}${c.year ? ' · ' + esc(c.year) : ''}</small><span class="dots" title="Stages drawn and checked">${dots}</span></span></button>`;
+  }).join('') || '<p class="note">No cases yet. Add the first one.</p>';
+}
+
+// ---------- case view ----------
+function tile(c, key, which) {
+  const st = c.stages[key], d = which === 'photo' ? null : st[which];
+  const label = which === 'form' ? 'Form' : which === 'force' ? 'Force' : 'Photo';
+  if (which === 'photo') {
+    const src = safeSrc(imgSrc(st.photo));
+    return `<div class="tile">${src ? `<img src="${esc(src)}" alt="Photo of ${esc(c.name)}"><span class="tlabel">${label}</span><button class="open" data-act="photo" data-stage="${key}" aria-label="Replace the photo"></button>` : `<span class="tlabel">${label}</span><div class="empty"><p>Add a photo of the built case</p><label class="btn"><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-photo="${key}" hidden>Upload photo</label></div>`}</div>`;
+  }
+  const prev = STAGES[STAGES.findIndex(s => s[0] === key) - 1];
+  const canCopy = prev && hasDrawing(c.stages[prev[0]][which]);
+  if (!hasDrawing(d)) return `<div class="tile"><span class="tlabel">${label}</span><div class="empty"><p>${which === 'form' ? 'No form diagram yet' : 'No force diagram yet'}</p><div class="row" style="justify-content:center"><button data-act="draw" data-stage="${key}" data-which="${which}">Draw</button>${canCopy ? `<button data-act="copyprev" data-stage="${key}" data-which="${which}" title="Start from the ${esc(prev[1].toLowerCase())}">Copy previous</button>` : ''}</div></div></div>`;
+  return `<div class="tile">${thumbSVG(d)}<span class="tlabel">${label}</span>${which === 'form' ? checkBadge(d) : ''}<button class="open" data-act="draw" data-stage="${key}" data-which="${which}" aria-label="Edit the ${label.toLowerCase()} diagram"></button></div>`;
+}
+function stageCard(c, key, label) {
+  const st = c.stages[key];
+  return `<div class="stage">
+    <div class="shead"><span class="kicker">${label}</span><input type="text" id="t-${key}" data-f="title" data-stage="${key}" value="${esc(st.title)}" placeholder="${key === 'built' ? esc(c.name) : 'Name this state'}" aria-label="${label} name"></div>
+    <div class="tiles">${key === 'built' ? tile(c, key, 'photo') : ''}${tile(c, key, 'form')}${tile(c, key, 'force')}</div>
+    ${key === 'built' ? `<div class="matbox"><span class="kicker">Materialization</span>
+      <label class="field">Material<input type="text" id="m-material" data-f="mat" data-k="material" value="${esc(c.cmds.mat.material)}"></label>
+      <label class="field">Cross-section<input type="text" id="m-section" data-f="mat" data-k="section" value="${esc(c.cmds.mat.section)}"></label>
+      <label class="field">Skin pattern<input type="text" id="m-skin" data-f="mat" data-k="skin" value="${esc(c.cmds.mat.skin)}"></label></div>` : ''}
+    <textarea id="n-${key}" data-f="note" data-stage="${key}" rows="2" placeholder="Notes: what changes at this step, and why it stays in equilibrium">${esc(st.note)}</textarea>
+  </div>`;
+}
+function renderCase() {
+  const c = curCase();
+  if (!c) { $('view').innerHTML = `<div class="card"><div class="kicker">${state.cases.length ? 'No case selected' : 'Start your first case'}</div><h2>Draft up to ten cases and find the rules between them</h2><p class="note">Each case gets four stages: 2D prototype, first-step transformation, In-Between State and built case. At every stage you draw a form diagram and a force diagram, with blue for compression, red for tension and green for loads, or add an image instead. The built case also takes a photo. Check equilibrium on any form diagram, then use Compare and rules to line the cases up.</p><div class="row"><button class="primary" data-act="add-case">Add case</button></div></div>`; return; }
+  $('view').innerHTML = `
+  <div class="chead">
+    <label class="field name">Case<input type="text" id="c-name" data-f="name" value="${esc(c.name)}"></label>
+    <label class="field">Year<input type="text" id="c-year" data-f="year" value="${esc(c.year)}"></label>
+    <label class="field">Place<input type="text" id="c-place" data-f="place" value="${esc(c.place)}"></label>
+    <label class="field">Equilibrium prototype<select id="c-proto" data-f="proto">${PROTOS.map(([v, l]) => `<option value="${v}"${v === c.proto ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+    <button class="danger" data-act="del-case" id="b-delcase">Remove case</button>
+  </div>
+  <div class="pathline"><span>Path from the arch-cable core:</span><input type="text" id="c-path" data-f="path" value="${esc(c.path)}" placeholder="e.g. Arch-cable → remove tie → Arch → subdivide → Parabolic arch"></div>
+  <div class="chain-wrap"><div class="chain">
+    ${stageCard(c, 'proto', '2D prototype')}
+    <div class="link"><span class="lab">Transformation</span><textarea id="k-first" data-f="cmd" data-cmd="first" rows="3" placeholder="command" aria-label="Command from 2D prototype to first step">${esc(c.cmds.first)}</textarea></div>
+    ${stageCard(c, 'first', 'First-step transformation')}
+    <div class="link"><span class="lab">Transformation</span><textarea id="k-ib" data-f="cmd" data-cmd="ib" rows="3" placeholder="command" aria-label="Command from first step to In-Between State">${esc(c.cmds.ib)}</textarea></div>
+    ${stageCard(c, 'ib', 'In-Between State')}
+    <div class="link mat"><span class="matpill">Materialize</span></div>
+    ${stageCard(c, 'built', 'Built case')}
+  </div></div>
+  <div class="intent">
+    <p class="section-title">Architectural intent</p>
+    <div class="grid6">${INTENT.map(([k, l]) => `<label class="field">${l}<input type="text" id="i-${k}" data-f="intent" data-k="${k}" value="${esc(c.intent[k])}"></label>`).join('')}</div>
+  </div>`;
+}
+
+// ---------- compare and rules ----------
+function cmdTokens(c) { const s = (c.cmds.first + ' ' + c.cmds.ib).toLowerCase(); return CMD_WORDS.filter(w => new RegExp('\\b' + w).test(s)); }
+function matTokens(c) { const s = Object.values(c.cmds.mat).join(' ').toLowerCase(); return MAT_WORDS.filter(w => new RegExp('\\b' + w).test(s)); }
+function shared(a, b) {
+  const out = [];
+  if (a.proto === b.proto) out.push({k: 'prototype', text: `Same prototype: ${PNAME[a.proto]}`});
+  if (DUAL[a.proto] === b.proto) out.push({k: 'duality', text: `Mirror prototypes: ${PNAME[a.proto]} ↔ ${PNAME[b.proto]}`});
+  const da = dominant(a.stages.proto.form), db = dominant(b.stages.proto.form);
+  const ct = cmdTokens(a).filter(w => cmdTokens(b).includes(w));
+  ct.forEach(w => out.push({k: 'command', text: `Both use “${w}”`}));
+  if (da && db && da !== db && da !== 'mixed' && db !== 'mixed') out.push({k: 'duality', text: `Opposite force: ${a.name} is ${da}-led, ${b.name} is ${db}-led`});
+  matTokens(a).filter(w => matTokens(b).includes(w)).forEach(w => out.push({k: 'material', text: `Both materialised in ${w}`}));
+  if (a.intent.function && a.intent.function.trim().toLowerCase() === (b.intent.function || '').trim().toLowerCase()) out.push({k: 'intent', text: `Same function: ${a.intent.function}`});
+  return out;
+}
+function relationships() {
+  const cs = state.cases, rel = [];
+  const groupBy = (keyFn, kind, label) => {
+    const g = {}; cs.forEach(c => keyFn(c).forEach(k => { (g[k] = g[k] || []).push(c); }));
+    Object.entries(g).forEach(([k, list]) => { if (list.length > 1) rel.push({kind, text: label(k, list), cases: list.map(c => c.id)}); });
+  };
+  groupBy(c => [c.proto], 'Shared prototype', (k, l) => `${PNAME[k]} is the prototype of ${l.map(c => c.name).join(', ')}.`);
+  groupBy(c => cmdTokens(c), 'Shared command', (k, l) => `“${k}” is a transformation step in ${l.map(c => c.name).join(', ')}.`);
+  for (let i = 0; i < cs.length; i++) for (let j = i + 1; j < cs.length; j++) {
+    const a = cs[i], b = cs[j], da = dominant(a.stages.proto.form), db = dominant(b.stages.proto.form);
+    if (DUAL[a.proto] === b.proto) rel.push({kind: 'Mirror prototypes', text: `${a.name} starts from ${PNAME[a.proto].toLowerCase()} and ${b.name} from ${PNAME[b.proto].toLowerCase()}, its mirror: inverting one gives the other, with compression and tension swapped.`, cases: [a.id, b.id]});
+    else if (da && db && da !== db && da !== 'mixed' && db !== 'mixed') { const sh = cmdTokens(a).filter(w => cmdTokens(b).includes(w)); if (sh.length) rel.push({kind: 'Compression–tension pair', text: `${a.name} is ${da}-led and ${b.name} is ${db}-led, and both use “${sh.join('”, “')}”.`, cases: [a.id, b.id]}); }
+  }
+  groupBy(c => matTokens(c), 'Shared material', (k, l) => `${l.map(c => c.name).join(', ')} are materialised in ${k}.`);
+  return rel;
+}
+function stageState(c, k) {
+  const f = c.stages[k].form, ch = f && f.check;
+  if (ch) return (ch.status === 'unbalanced' || ch.mismatches) ? 'bad' : 'ok';
+  return (hasDrawing(f) || (k === 'built' && c.stages[k].photo)) ? 'on' : '';
+}
+function renderCompare() {
+  const cs = state.cases;
+  const rels = relationships();
+  const N = cs.length;
+  const sharedM = cs.map(a => cs.map(b => a === b ? null : shared(a, b)));
+  const maxS = Math.max(1, ...sharedM.flat().filter(Boolean).map(s => s.length));
+  const pairInfo = pairSel && cs[pairSel[0]] && cs[pairSel[1]] ? {a: cs[pairSel[0]], b: cs[pairSel[1]], s: sharedM[pairSel[0]][pairSel[1]]} : null;
+  $('view').innerHTML = `
+  <div class="card">
+    <div class="kicker">Compare ${N} case${N === 1 ? '' : 's'}</div>
+    <h2>What the cases share, step by step</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Case</th><th>Prototype</th><th>Force in 2D prototype</th><th>First command</th><th>Second command</th><th>Materialize</th><th>Stages</th></tr></thead>
+      <tbody>${cs.map(c => { const dm = dominant(c.stages.proto.form); return `<tr>
+        <td><button class="quiet" data-act="pick" data-id="${c.id}" style="padding:0;min-height:0;font-weight:600">${esc(c.name)}</button><div class="note">${esc(c.year)}${c.place ? ' · ' + esc(c.place) : ''}</div></td>
+        <td>${esc(PNAME[c.proto])}</td>
+        <td>${dm ? `<span class="chip ${dm === 'compression' ? 'c' : dm === 'tension' ? 't' : ''}">${dm}</span>` : '<span class="note">not drawn</span>'}</td>
+        <td><span class="cmd">${esc(c.cmds.first) || '–'}</span></td>
+        <td><span class="cmd">${esc(c.cmds.ib) || '–'}</span></td>
+        <td>${esc([c.cmds.mat.material, c.cmds.mat.section].filter(Boolean).join(', ')) || '–'}</td>
+        <td><span class="dots">${STAGES.map(([k]) => `<i class="${stageState(c, k)}"></i>`).join('')}</span></td></tr>`; }).join('')}</tbody>
+    </table></div>
+    <p class="note">Stage dots, left to right: 2D prototype, first step, In-Between State, built case. Green means the form diagram was checked and balances; amber means the check found a problem.</p>
+  </div>
+  <div class="cmp-grid">
+    <div class="card">
+      <h2>Relationships found</h2>
+      <p class="note">Found from the prototypes, the command words in each transformation, the force colours of each 2D prototype and the materialization fields. Turn any of them into a rule to test.</p>
+      <div class="rels">${rels.map((r, i) => `<div class="rel"><div><span class="k">${esc(r.kind)}</span><p>${esc(r.text)}</p></div><button data-act="rel-rule" data-i="${i}">Make a rule</button></div>`).join('') || '<p class="note">No shared prototypes or commands yet. Fill in the transformation commands and materialization of each case.</p>'}</div>
+    </div>
+    <div class="card">
+      <h2>Pairs</h2>
+      <p class="note">Each square counts what two cases share. Click one to see the details.</p>
+      ${N > 1 ? `<div class="heat" style="grid-template-columns: 110px repeat(${N}, minmax(0, 1fr))">
+        <span></span>${cs.map(c => `<span class="hl top" title="${esc(c.name)}">${esc(c.name)}</span>`).join('')}
+        ${cs.map((a, i) => `<span class="hl" title="${esc(a.name)}">${esc(a.name)}</span>${cs.map((b, j) => {
+          if (i === j) return '<span class="hc" style="background:var(--surface-2);cursor:default" aria-hidden="true"></span>';
+          const n = sharedM[i][j].length, t = n / maxS;
+          return `<button class="hc" data-act="pair" data-i="${i}" data-j="${j}" aria-pressed="${!!(pairSel && pairSel[0] === i && pairSel[1] === j)}" style="background:color-mix(in srgb, var(--accent) ${Math.round(t * 70)}%, var(--surface));color:${t > .55 ? '#ffffff' : 'var(--ink)'}" aria-label="${esc(a.name)} and ${esc(b.name)}: ${n} shared">${n || ''}</button>`;
+        }).join('')}`).join('')}
+      </div>` : '<p class="note">Add a second case to compare pairs.</p>'}
+      ${pairInfo ? `<div class="rel"><div><span class="k">${esc(pairInfo.a.name)} and ${esc(pairInfo.b.name)}</span>${pairInfo.s.length ? pairInfo.s.map(x => `<p>${esc(x.text)}</p>`).join('') : '<p>Nothing shared yet.</p>'}</div>${pairInfo.s.length ? `<button data-act="pair-rule">Make a rule</button>` : ''}</div>` : ''}
+    </div>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><h2>Rules</h2><button data-act="add-rule">Add rule</button></div>
+    <p class="note">Write each rule as something you can test against the cases, for example “mirroring a 2D prototype keeps equilibrium and swaps compression with tension”. Mark which cases it applies to and whether it holds.</p>
+    <div class="rules">${state.rules.map(r => `<div class="rule">
+      <div class="top">
+        <textarea id="r-${r.id}" data-rule="${r.id}" data-rf="text" rows="2" aria-label="Rule">${esc(r.text)}</textarea>
+        <select id="rs-${r.id}" data-rule="${r.id}" data-rf="status" aria-label="Rule status" class="st-${r.status}">${[['hypothesis', 'Hypothesis'], ['holds', 'Holds'], ['rejected', 'Does not hold']].map(([v, l]) => `<option value="${v}"${v === r.status ? ' selected' : ''}>${l}</option>`).join('')}</select>
+        <button class="quiet" data-act="del-rule" data-id="${r.id}" aria-label="Delete rule">Delete</button>
+      </div>
+      <div class="toggles">${cs.map(c => `<button data-act="rule-case" data-id="${r.id}" data-c="${c.id}" aria-pressed="${r.cases.includes(c.id)}">${esc(c.name)}</button>`).join('')}</div>
+      <input type="text" id="re-${r.id}" data-rule="${r.id}" data-rf="evidence" value="${esc(r.evidence || '')}" placeholder="Evidence: which diagram or check supports or breaks it" aria-label="Evidence">
+    </div>`).join('') || '<p class="note">No rules yet. Use “Make a rule” on a relationship, or add one.</p>'}</div>
+  </div>`;
+}
+function render() {
+  renderSide();
+  $('tab-cases').setAttribute('aria-pressed', String(view === 'cases'));
+  $('tab-compare').setAttribute('aria-pressed', String(view === 'compare'));
+  if (view === 'cases') renderCase(); else renderCompare();
+}
+
+// ---------- case-level input ----------
+$('view').addEventListener('input', ev => {
+  const t = ev.target, f = t.dataset.f, c = curCase();
+  if (t.dataset.rule) { const r = state.rules.find(x => x.id === t.dataset.rule); if (!r) return; edit('r' + r.id + t.dataset.rf, () => { r[t.dataset.rf] = t.value; }); return; }
+  if (!f || !c) return;
+  const v = t.value;
+  if (['name', 'year', 'place', 'path'].includes(f)) { edit(f + c.id, () => { c[f] = v; }); if (f !== 'path') renderSide(); }
+  else if (f === 'title' || f === 'note') edit(f + c.id + t.dataset.stage, () => { c.stages[t.dataset.stage][f] = v; });
+  else if (f === 'cmd') edit('cmd' + c.id + t.dataset.cmd, () => { c.cmds[t.dataset.cmd] = v; });
+  else if (f === 'mat') edit('mat' + c.id + t.dataset.k, () => { c.cmds.mat[t.dataset.k] = v; });
+  else if (f === 'intent') edit('in' + c.id + t.dataset.k, () => { c.intent[t.dataset.k] = v; });
+});
+$('view').addEventListener('change', async ev => {
+  const t = ev.target, c = curCase();
+  if (t.dataset.rule && t.dataset.rf === 'status') { const r = state.rules.find(x => x.id === t.dataset.rule); if (r) { edit(null, () => { r.status = t.value; }); t.className = 'st-' + t.value; } return; }
+  if (!c) return;
+  if (t.dataset.f === 'proto') { edit(null, () => { c.proto = t.value; }); renderSide(); return; }
+  if (t.dataset.photo) { const file = t.files && t.files[0]; t.value = ''; if (file) setPhoto(c, t.dataset.photo, file); }
+});
+async function setPhoto(c, key, file) {
+  statusUI('Adding photo…');
+  try { const im = await storeImage(file); edit(null, () => { c.stages[key].photo = im; }); render(); toast('Photo added.'); }
+  catch (err) { toast(imgError(err)); }
+  statusUI();
+}
+const photoInput = document.createElement('input'); photoInput.type = 'file'; photoInput.accept = 'image/png,image/jpeg,image/webp,image/gif'; photoInput.hidden = true; document.body.appendChild(photoInput);
+let photoFor = null;
+photoInput.addEventListener('change', () => { const f = photoInput.files && photoInput.files[0]; photoInput.value = ''; const c = curCase(); if (f && c && photoFor) setPhoto(c, photoFor, f); });
+
+// ---------- actions ----------
+let delArmed = 0;
+document.getElementById('root').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-act]'); if (!b || b.disabled) return;
+  const act = b.dataset.act, c = curCase();
+  switch (act) {
+    case 'view-cases': view = 'cases'; render(); break;
+    case 'view-compare': view = 'compare'; render(); break;
+    case 'pick': curId = b.dataset.id; view = 'cases'; render(); $('view').scrollTop = 0; break;
+    case 'add-case': {
+      if (state.cases.length >= MAXC) { toast('Ten cases is the limit. Remove one to add another.'); break; }
+      const n = emptyCase(); edit(null, () => { state.cases.push(n); }); curId = n.id; view = 'cases'; render();
+      const inp = $('c-name'); if (inp) { inp.focus(); inp.select(); }
+      break;
+    }
+    case 'del-case':
+      if (Date.now() - delArmed > 4000) { delArmed = Date.now(); b.textContent = 'Click again to remove'; setTimeout(() => { if ($('b-delcase')) $('b-delcase').textContent = 'Remove case'; }, 4000); break; }
+      delArmed = 0;
+      if (c) { const i = state.cases.indexOf(c); edit(null, () => { state.cases.splice(i, 1); state.rules.forEach(r => { r.cases = r.cases.filter(x => x !== c.id); }); }); curId = (state.cases[Math.max(0, i - 1)] || {}).id || null; render(); toast('Case removed. Undo brings it back.'); }
+      break;
+    case 'draw': if (c) openEditor(c, b.dataset.stage, b.dataset.which); break;
+    case 'copyprev': if (c) {
+      const i = STAGES.findIndex(s => s[0] === b.dataset.stage), prev = STAGES[i - 1][0], w = b.dataset.which;
+      edit(null, () => { const d = clone(c.stages[prev][w]); d.check = null; c.stages[b.dataset.stage][w] = d; });
+      openEditor(c, b.dataset.stage, w);
+    } break;
+    case 'photo': photoFor = b.dataset.stage; photoInput.click(); break;
+    case 'undo': undo(); break;
+    case 'redo': redo(); break;
+    case 'save': save(); break;
+    case 'export-json': offer('equilibrium-cases.json', new Blob([JSON.stringify(state, null, 1)], {type: 'application/json'})); break;
+    case 'export-sheet-svg': exportSheet('svg'); break;
+    case 'export-sheet-png': exportSheet('png'); break;
+    case 'rel-rule': { const r = relationships()[+b.dataset.i]; if (r) addRule(`${r.text} Rule: `, r.cases); break; }
+    case 'pair': pairSel = [+b.dataset.i, +b.dataset.j]; renderCompare(); break;
+    case 'pair-rule': if (pairSel) { const a = state.cases[pairSel[0]], z = state.cases[pairSel[1]]; addRule(`${a.name} and ${z.name}: ${shared(a, z).map(x => x.text.toLowerCase()).join('; ')}. Rule: `, [a.id, z.id]); } break;
+    case 'add-rule': addRule('', []); break;
+    case 'del-rule': edit(null, () => { state.rules = state.rules.filter(r => r.id !== b.dataset.id); }); renderCompare(); break;
+    case 'rule-case': { const r = state.rules.find(x => x.id === b.dataset.id); if (r) { edit(null, () => { const i = r.cases.indexOf(b.dataset.c); i < 0 ? r.cases.push(b.dataset.c) : r.cases.splice(i, 1); }); b.setAttribute('aria-pressed', String(r.cases.includes(b.dataset.c))); } break; }
+  }
+});
+function addRule(text, cases) {
+  const r = {id: uid('r'), text, cases: cases.slice(), status: 'hypothesis', evidence: ''};
+  edit(null, () => { state.rules.unshift(r); }); view = 'compare'; render();
+  const t = $('r-' + r.id); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); }
+}
+$('f-import').addEventListener('change', async ev => {
+  const file = ev.target.files && ev.target.files[0]; ev.target.value = ''; if (!file) return;
+  try {
+    const d = JSON.parse(await file.text());
+    if (!Array.isArray(d.cases)) throw new Error('shape');
+    edit(null, () => { state.cases = d.cases.slice(0, MAXC); state.rules = Array.isArray(d.rules) ? d.rules : []; });
+    curId = (state.cases[0] || {}).id || null; render(); toast(`Loaded ${state.cases.length} cases.`);
+  } catch (e) { toast('That file is not a case file exported from this page.'); }
+});
+document.addEventListener('keydown', ev => {
+  if (!$('ed').hidden) return edKey(ev);
+  const tag = (ev.target.tagName || '').toLowerCase();
+  if (['input', 'textarea', 'select'].includes(tag)) return;
+  const mod = ev.ctrlKey || ev.metaKey;
+  if (mod && ev.key.toLowerCase() === 'z') { ev.preventDefault(); ev.shiftKey ? redo() : undo(); }
+  else if (mod && ev.key.toLowerCase() === 'y') { ev.preventDefault(); redo(); }
+});
+
+// ---------- export ----------
+async function offer(filename, blob) {
+  const dl = CAP.downloads;
+  if (dl) { try { await dl.save({filename, data: blob}); toast(`Saved ${filename}.`); } catch (err) { if (err && err.code === 'declined') return; toast('Downloads are not available in this view.'); } return; }
+  if (inFrame) { toast(CAP.downloads === undefined ? 'Still connecting. Try again in a moment.' : 'Downloads are not available in this view.'); return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+}
+async function inline(src) {
+  if (!src) return null; if (src.startsWith('data:')) return src;
+  try { const r = await fetch(src); if (!r.ok) return null; return await toDataURL(await r.blob()); } catch (e) { return null; }
+}
+async function sheetSVG(c) {
+  const colW = 360, gap = 120, x0 = 40, top = 120, boxH = 270, W = x0 * 2 + colW * 4 + gap * 3;
+  const cols = STAGES.map(([k, l], i) => ({k, l, x: x0 + i * (colW + gap)}));
+  let s = `<rect width="${W}" height="1000" fill="#ffffff"/>`;
+  s += `<text x="${x0}" y="52" font-size="30" font-weight="700" fill="#1a1e24">${esc(c.name)}</text><text x="${x0}" y="82" font-size="17" fill="#5a6370">${esc([c.year, c.place, PNAME[c.proto] + ' prototype'].filter(Boolean).join(' · '))}${c.path ? ' · ' + esc(c.path) : ''}</text>`;
+  for (const col of cols) {
+    const st = c.stages[col.k];
+    s += `<text x="${col.x}" y="${top}" font-size="13" letter-spacing="1.5" fill="#5a6370">${esc(col.l.toUpperCase())}</text><text x="${col.x}" y="${top + 24}" font-size="19" font-weight="600" fill="#1a1e24">${esc(st.title || (col.k === 'built' ? c.name : ''))}</text>`;
+    let y = top + 40;
+    const box = async (inner, label) => {
+      s += `<rect x="${col.x}" y="${y}" width="${colW}" height="${boxH}" fill="#ffffff" stroke="#d4d9e0" rx="8"/>${inner}<text x="${col.x + 10}" y="${y + 20}" font-size="12" letter-spacing="1.2" font-weight="600" fill="#5a6370">${label}</text>`;
+      y += boxH + 16;
+    };
+    if (col.k === 'built' && st.photo) {
+      const src = await inline(safeSrc(imgSrc(st.photo)));
+      if (src) await box(`<clipPath id="cp-${col.k}"><rect x="${col.x}" y="${y}" width="${colW}" height="${boxH}" rx="8"/></clipPath><image href="${src}" x="${col.x}" y="${y}" width="${colW}" height="${boxH}" preserveAspectRatio="xMidYMid slice" clip-path="url(#cp-${col.k})"/>`, 'PHOTO');
+    }
+    for (const w of ['form', 'force']) {
+      const d = st[w]; if (!hasDrawing(d)) continue;
+      const dd = clone(d); const src = d.img ? await inline(safeSrc(imgSrc(d.img))) : null;
+      const th = thumbSVG(dd, colW, boxH).replace(/^<svg /, `<svg x="${col.x}" y="${y}" width="${colW}" height="${boxH}" `);
+      await box(src !== null && d.img ? th.replace(/href="[^"]*"/, `href="${src}"`) : th, w === 'form' ? 'FORM' : 'FORCE');
+    }
+    if (st.note) s += `<foreignObject x="${col.x}" y="${y}" width="${colW}" height="80"><div xmlns="http://www.w3.org/1999/xhtml" style="font:14px sans-serif;color:#5a6370">${esc(st.note)}</div></foreignObject>`;
+  }
+  const pill = (x, y, text, mat) => { const w = Math.max(70, text.length * 8 + 24); return `<rect x="${x - w / 2}" y="${y - 12}" width="${w}" height="24" rx="12" fill="${mat ? '#111111' : '#c4c8ce'}"/><text x="${x}" y="${y + 5}" font-size="13" text-anchor="middle" font-weight="${mat ? 700 : 400}" fill="${mat ? '#ffffff' : '#23272d'}">${esc(text)}</text>`; };
+  const ly = top + 40 + boxH / 2;
+  [['first', c.cmds.first, false], ['ib', c.cmds.ib, false], ['mat', 'Materialize', true]].forEach(([, text], i) => {
+    const xa = cols[i].x + colW + 8, xb = cols[i + 1].x - 8, mid = (xa + xb) / 2, mat = i === 2;
+    s += `<line x1="${xa}" y1="${ly}" x2="${xb}" y2="${ly}" stroke="${mat ? '#2a2e33' : '#c4c8ce'}" stroke-width="${mat ? 3 : 7}" stroke-linecap="round"/>` + pill(mid, ly, text || 'command', mat);
+    if (mat) { const m = c.cmds.mat; [m.material, m.section, m.skin].filter(Boolean).forEach((t, j) => { s += `<text x="${mid}" y="${ly + 36 + j * 18}" font-size="12" text-anchor="middle" fill="#5a6370">${esc(t.length > 18 ? t.slice(0, 17) + '…' : t)}</text>`; }); }
+  });
+  s += `<g transform="translate(${x0},960)" font-size="14" fill="#5a6370"><line x1="0" y1="-5" x2="34" y2="-5" stroke="#2f6fd6" stroke-width="4"/><text x="42" y="0">Compression</text><line x1="150" y1="-5" x2="184" y2="-5" stroke="#c8323a" stroke-width="4"/><text x="192" y="0">Tension</text><line x1="270" y1="-5" x2="304" y2="-5" stroke="#22a05a" stroke-width="4"/><text x="312" y="0">Load</text></g>`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="1000" viewBox="0 0 ${W} 1000" font-family="'IBM Plex Sans', 'Segoe UI', Arial, sans-serif">${s}</svg>`;
+}
+async function exportSheet(kind) {
+  const c = curCase(); if (!c) { toast('Pick a case first.'); return; }
+  statusUI('Preparing the case sheet…');
+  try {
+    const svg = await sheetSVG(c), name = (c.name || 'case').replace(/[^\w-]+/g, '-').toLowerCase();
+    if (kind === 'svg') { await offer(`${name}.svg`, new Blob([svg], {type: 'image/svg+xml'})); return; }
+    const url = URL.createObjectURL(new Blob([svg.replace(/<foreignObject[\s\S]*?<\/foreignObject>/g, '')], {type: 'image/svg+xml'}));
+    const img = new Image(); img.src = url; await img.decode();
+    const sw = +(svg.match(/width="(\d+)"/) || [0, 1880])[1]; const cv = document.createElement('canvas'); cv.width = sw * 2; cv.height = 2000; const ctx = cv.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+    const blob = await new Promise(res => cv.toBlob(res, 'image/png')); if (!blob) throw new Error('canvas');
+    await offer(`${name}.png`, blob);
+  } catch (e) { toast('The PNG could not be made in this browser. Export SVG instead.'); }
+  finally { statusUI(); }
+}
+
+// =================== drawing board ===================
+const ED = {c: null, key: null, which: null, d: null, undo: [], redo: [], tool: 'select', pend: null, drag: null, sel: null, check: null, hover: null};
+const TOOLS = [
+  ['select', 'Move', 'V', '<path d="M5 3 L5 19 L9.5 14.5 L12.5 21 L15 20 L12 13.5 L18 13.5 Z" fill="currentColor"/>'],
+  ['node', 'Node', 'N', '<circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/>'],
+  ['c', 'Comp.', 'C', '<line x1="4" y1="19" x2="20" y2="5" stroke="#2f6fd6" stroke-width="3.5" stroke-linecap="round"/>'],
+  ['t', 'Tension', 'T', '<line x1="4" y1="19" x2="20" y2="5" stroke="#c8323a" stroke-width="3.5" stroke-linecap="round"/>'],
+  ['u', 'Undecided', 'U', '<line x1="4" y1="19" x2="20" y2="5" stroke="#8a929c" stroke-width="2.6" stroke-dasharray="4 3" stroke-linecap="round"/>'],
+  ['load', 'Load', 'L', '<line x1="12" y1="2" x2="12" y2="15" stroke="#22a05a" stroke-width="2.6"/><path d="M6 13 L12 21 L18 13 Z" fill="#22a05a"/>'],
+  ['lline', 'Load line', 'K', '<line x1="12" y1="3" x2="12" y2="21" stroke="#22a05a" stroke-width="3.5" stroke-linecap="round"/>'],
+  ['support', 'Support', 'S', '<path d="M12 6 L5 17 H19 Z" fill="currentColor"/><path d="M3 20 H21" stroke="currentColor" stroke-width="2"/>'],
+  ['erase', 'Erase', 'E', '<path d="M4 15 L12 7 L19 14 L13 20 H8 Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 20 H20" stroke="currentColor" stroke-width="2"/>'],
+  ['image', 'Image', 'I', '<rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 17 L10 11 L14 15 L16 13 L19 17" fill="none" stroke="currentColor" stroke-width="2"/>']
+];
+const HINTS = {select: 'Drag nodes, load arrows or the image. Click a member or load to edit it.', node: 'Click to place a node.', c: 'Click two points to draw a compression member.', t: 'Click two points to draw a tension member.', u: 'Click two points to draw a member whose force you have not decided.', load: 'Click a node to add a load. Drag the arrow’s tail to change its size and direction.', lline: 'Click two points to draw a load line (for force diagrams).', support: 'Click a node to cycle: pin, roller, none.', erase: 'Click a node, member or load to remove it.', image: 'Drag to move the image. Use the panel to scale it or change its opacity.'};
+$('tools').innerHTML = TOOLS.map(([k, l, key, ico]) => `<button data-tool="${k}" aria-pressed="false" title="${l} (${key})"><svg viewBox="0 0 24 24" aria-hidden="true">${ico}</svg>${l}</button>`).join('');
+$('tools').addEventListener('click', ev => { const b = ev.target.closest('[data-tool]'); if (b) setTool(b.dataset.tool); });
+function setTool(t) { ED.tool = t; ED.pend = null; document.querySelectorAll('#tools [data-tool]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tool === t))); $('ed-hint').textContent = HINTS[t]; drawBoard(); }
+
+function openEditor(c, key, which) {
+  ED.c = c; ED.key = key; ED.which = which; ED.d = clone(c.stages[key][which]); ED.undo = []; ED.redo = []; ED.sel = null; ED.check = null; ED.pend = null;
+  ED.d.nodes = ED.d.nodes || []; ED.d.members = ED.d.members || []; ED.d.loads = ED.d.loads || [];
+  const lbl = STAGES.find(s => s[0] === key)[1];
+  $('ed-title').innerHTML = `${which === 'form' ? 'Form diagram' : 'Force diagram'}<small>${esc(c.name)} · ${esc(lbl)}${c.stages[key].title ? ' · ' + esc(c.stages[key].title) : ''}</small>`;
+  $('ed').hidden = false; document.body.style.overflow = 'hidden';
+  setTool(hasDrawing(ED.d) ? 'select' : (which === 'force' ? 'lline' : 'c'));
+  edHist(); renderEdSide();
+  setTimeout(() => { const b = document.querySelector('#tools [aria-pressed="true"]'); if (b) b.focus(); }, 0);
+}
+function closeEditor(keep) {
+  if (keep && ED.c) {
+    const c = ED.c, key = ED.key, which = ED.which, d = ED.d;
+    edit(null, () => { c.stages[key][which] = d; });
+  }
+  $('ed').hidden = true; document.body.style.overflow = ''; ED.c = null; render();
+}
+const edSnap = () => JSON.stringify(ED.d);
+function edPush() { ED.undo.push(edSnap()); if (ED.undo.length > 80) ED.undo.shift(); ED.redo.length = 0; ED.d.check = null; ED.check = null; edHist(); }
+function edHist() { $('e-undo').disabled = !ED.undo.length; $('e-redo').disabled = !ED.redo.length; }
+function edUndo() { if (!ED.undo.length) return; ED.redo.push(edSnap()); ED.d = JSON.parse(ED.undo.pop()); ED.sel = null; ED.check = null; edHist(); drawBoard(); renderEdSide(); }
+function edRedo() { if (!ED.redo.length) return; ED.undo.push(edSnap()); ED.d = JSON.parse(ED.redo.pop()); ED.sel = null; ED.check = null; edHist(); drawBoard(); renderEdSide(); }
+
+const edc = $('edc');
+function drawBoard() {
+  const d = ED.d; if (!d) return;
+  let g = '<defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0 H0 V20" fill="none" stroke="#eef0f3" stroke-width="1"/></pattern><pattern id="grid5" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M100 0 H0 V100" fill="none" stroke="#dde1e6" stroke-width="1"/></pattern></defs>';
+  g += '<rect width="800" height="600" fill="#ffffff"/><rect width="800" height="600" fill="url(#grid)"/><rect width="800" height="600" fill="url(#grid5)"/>';
+  g += '<style>#edc .hit{stroke:transparent;stroke-width:16;cursor:pointer}#edc .handle{fill:#ffffff;stroke:#22a05a;stroke-width:2;cursor:move}#edc [data-n]{cursor:pointer}#edc .selm{stroke:#5a44c8;stroke-width:10;stroke-opacity:.25;stroke-linecap:round}#edc .flab{font:600 12px "IBM Plex Mono",monospace}#edc .mm{stroke:#c7771f;stroke-width:3;stroke-dasharray:5 4;fill:none}</style>';
+  g += diagramMarkup(d, {live: true});
+  const byN = Object.fromEntries(d.nodes.map(n => [n.id, n]));
+  // selection
+  if (ED.sel) {
+    if (ED.sel.t === 'm') { const m = d.members.find(x => x.id === ED.sel.id), a = m && byN[m.a], b = m && byN[m.b]; if (a && b) g += `<line class="selm" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" pointer-events="none"/>`; }
+    if (ED.sel.t === 'n') { const n = byN[ED.sel.id]; if (n) g += `<circle cx="${n.x}" cy="${n.y}" r="11" fill="none" stroke="#5a44c8" stroke-width="2.5" pointer-events="none"/>`; }
+    if (ED.sel.t === 'l') { const l = d.loads.find(x => x.id === ED.sel.id), n = l && byN[l.n]; if (n) g += `<circle cx="${n.x - l.fx * LS}" cy="${n.y - l.fy * LS}" r="12" fill="none" stroke="#5a44c8" stroke-width="2.5" pointer-events="none"/>`; }
+  }
+  // check overlay
+  if (ED.check && ED.check.forces) {
+    const ch = ED.check;
+    d.members.forEach(m => {
+      if (!(m.id in ch.forces)) return; const a = byN[m.a], b = byN[m.b]; if (!a || !b) return;
+      const f = ch.forces[m.id], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, txt = f === 0 ? '0' : (f < 0 ? 'C ' : 'T ') + Math.abs(f).toFixed(2), w = txt.length * 7.6 + 10;
+      if (ch.mismatches.includes(m.id)) g += `<line class="mm" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" pointer-events="none"/>`;
+      g += `<g pointer-events="none"><rect x="${mx - w / 2}" y="${my - 10}" width="${w}" height="19" rx="9" fill="#ffffff" stroke="${f < 0 ? COL.c : f > 0 ? COL.t : '#8a929c'}"/><text class="flab" x="${mx}" y="${my + 4}" text-anchor="middle" fill="${f < 0 ? COL.c : f > 0 ? COL.t : '#5a6370'}">${txt}</text></g>`;
+    });
+    Object.keys(ch.resid || {}).forEach(id => { const n = byN[id]; if (n) g += `<circle cx="${n.x}" cy="${n.y}" r="14" fill="#c7771f" fill-opacity=".18" stroke="#c7771f" stroke-width="2" pointer-events="none"/>`; });
+  }
+  // pending member
+  if (ED.pend && ED.hover) g += `<line x1="${ED.pend.x}" y1="${ED.pend.y}" x2="${ED.hover.x}" y2="${ED.hover.y}" stroke="${COL[ED.tool === 'lline' ? 'l' : ED.tool] || '#5a44c8'}" stroke-width="3" stroke-dasharray="6 5" pointer-events="none"/><circle cx="${ED.pend.x}" cy="${ED.pend.y}" r="7" fill="none" stroke="#5a44c8" stroke-width="2" pointer-events="none"/>`;
+  if (!hasDrawing(d)) g += `<text x="400" y="290" text-anchor="middle" font-size="16" fill="#8a929c" pointer-events="none">${ED.which === 'force' ? 'Draw the force diagram with load lines and members, or add an image' : 'Draw members between points, then add loads and supports, or add an image'}</text>`;
+  edc.innerHTML = g;
+}
+const toBoard = ev => { const p = edc.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; const m = edc.getScreenCTM(); const q = p.matrixTransform(m.inverse()); return {x: q.x, y: q.y}; };
+const snapP = p => ({x: Math.round(p.x / 10) * 10, y: Math.round(p.y / 10) * 10});
+function nodeNear(p, r = 13) { let best = null, bd = r; ED.d.nodes.forEach(n => { const dd = Math.hypot(n.x - p.x, n.y - p.y); if (dd < bd) { bd = dd; best = n; } }); return best; }
+function nodeAtOrNew(p) { const n = nodeNear(p); if (n) return n; const q = snapP(p); const nn = {id: uid('n'), x: q.x, y: q.y, sup: null}; ED.d.nodes.push(nn); return nn; }
+edc.addEventListener('pointermove', ev => {
+  const p = toBoard(ev); ED.hover = nodeNear(p) || snapP(p);
+  if (ED.drag) {
+    const dr = ED.drag, dx = p.x - dr.p.x, dy = p.y - dr.p.y;
+    if (!dr.moved && Math.hypot(dx, dy) < 2) return;
+    if (!dr.moved) { edPush(); dr.moved = true; }
+    if (dr.t === 'n') { const n = ED.d.nodes.find(x => x.id === dr.id); const q = snapP({x: dr.ox + dx, y: dr.oy + dy}); n.x = q.x; n.y = q.y; }
+    else if (dr.t === 'lt') { const l = ED.d.loads.find(x => x.id === dr.id), n = ED.d.nodes.find(x => x.id === l.n); const q = snapP(p); l.fx = r1((n.x - q.x) / LS * 100) / 100; l.fy = r1((n.y - q.y) / LS * 100) / 100; }
+    else if (dr.t === 'img') { ED.d.img.x = dr.ox + dx; ED.d.img.y = dr.oy + dy; }
+    drawBoard(); return;
+  }
+  if (ED.pend) drawBoard();
+});
+edc.addEventListener('pointerdown', ev => {
+  if (ev.button !== 0) return;
+  const p = toBoard(ev), t = ED.tool, el = ev.target;
+  const nId = el.dataset && el.dataset.n, mId = el.dataset && el.dataset.m, lId = el.dataset && el.dataset.l, ltId = el.dataset && el.dataset.lt, isImg = el.dataset && el.dataset.img;
+  try { edc.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
+  if (t === 'select') {
+    if (ltId) { ED.sel = {t: 'l', id: ltId}; ED.drag = {t: 'lt', id: ltId, p, moved: false}; }
+    else if (nId) { const n = ED.d.nodes.find(x => x.id === nId); ED.sel = {t: 'n', id: nId}; ED.drag = {t: 'n', id: nId, p, ox: n.x, oy: n.y, moved: false}; }
+    else if (mId) ED.sel = {t: 'm', id: mId};
+    else if (lId) ED.sel = {t: 'l', id: lId};
+    else ED.sel = null;
+    drawBoard(); renderEdSide(); return;
+  }
+  if (t === 'image') { if (ED.d.img) ED.drag = {t: 'img', p, ox: ED.d.img.x, oy: ED.d.img.y, moved: false}; else toast('Add an image from the panel first.'); return; }
+  if (t === 'node') { edPush(); nodeAtOrNew(p); drawBoard(); renderEdSide(); return; }
+  if (t === 'c' || t === 't' || t === 'u' || t === 'lline') {
+    const k = t === 'lline' ? 'l' : t;
+    if (!ED.pend) { const near = nodeNear(p); ED.pend = near ? {x: near.x, y: near.y, id: near.id} : {...snapP(p), id: null}; drawBoard(); return; }
+    const end = nodeNear(p) || snapP(p);
+    if (Math.hypot(end.x - ED.pend.x, end.y - ED.pend.y) < 6) { ED.pend = null; drawBoard(); return; }
+    edPush();
+    const a = ED.pend.id ? ED.d.nodes.find(n => n.id === ED.pend.id) : nodeAtOrNew(ED.pend), b = nodeAtOrNew(end);
+    if (!ED.d.members.some(m => (m.a === a.id && m.b === b.id) || (m.a === b.id && m.b === a.id))) ED.d.members.push({id: uid('m'), a: a.id, b: b.id, k});
+    ED.pend = {x: b.x, y: b.y, id: b.id}; // continue drawing from the end point; Esc to stop
+    drawBoard(); renderEdSide(); return;
+  }
+  if (t === 'load') {
+    const n = nId ? ED.d.nodes.find(x => x.id === nId) : nodeNear(p);
+    if (!n) { toast('Click on a node to add a load.'); return; }
+    edPush(); const l = {id: uid('l'), n: n.id, fx: 0, fy: 1}; ED.d.loads.push(l); ED.sel = {t: 'l', id: l.id}; drawBoard(); renderEdSide(); return;
+  }
+  if (t === 'support') {
+    const n = nId ? ED.d.nodes.find(x => x.id === nId) : nodeNear(p); if (!n) return;
+    edPush(); n.sup = n.sup === null || n.sup === undefined ? 'pin' : n.sup === 'pin' ? 'roller' : null; drawBoard(); renderEdSide(); return;
+  }
+  if (t === 'erase') {
+    if (mId) { edPush(); ED.d.members = ED.d.members.filter(m => m.id !== mId); }
+    else if (lId || ltId) { edPush(); ED.d.loads = ED.d.loads.filter(l => l.id !== (lId || ltId)); }
+    else if (nId) { edPush(); ED.d.nodes = ED.d.nodes.filter(n => n.id !== nId); ED.d.members = ED.d.members.filter(m => m.a !== nId && m.b !== nId); ED.d.loads = ED.d.loads.filter(l => l.n !== nId); }
+    else return;
+    ED.sel = null; drawBoard(); renderEdSide();
+  }
+});
+const endEdDrag = () => { if (ED.drag) { ED.drag = null; renderEdSide(); } };
+edc.addEventListener('pointerup', endEdDrag);
+edc.addEventListener('pointercancel', endEdDrag);
+edc.addEventListener('pointerleave', () => { if (ED.pend) { ED.hover = null; drawBoard(); } });
+function edKey(ev) {
+  const tag = (ev.target.tagName || '').toLowerCase();
+  const typing = ['input', 'textarea', 'select'].includes(tag);
+  const mod = ev.ctrlKey || ev.metaKey;
+  if (ev.key === 'Escape') { if (typing) { ev.target.blur(); return; } if (ED.pend) { ED.pend = null; drawBoard(); } else if (ED.sel) { ED.sel = null; drawBoard(); renderEdSide(); } return; }
+  if (typing) return;
+  if (mod && ev.key.toLowerCase() === 'z') { ev.preventDefault(); ev.shiftKey ? edRedo() : edUndo(); return; }
+  if (mod) return;
+  if ((ev.key === 'Delete' || ev.key === 'Backspace') && ED.sel) { ev.preventDefault(); delSel(); return; }
+  const t = TOOLS.find(x => x[2].toLowerCase() === ev.key.toLowerCase()); if (t) setTool(t[0]);
+}
+function delSel() {
+  const s = ED.sel; if (!s) return; edPush();
+  if (s.t === 'm') ED.d.members = ED.d.members.filter(m => m.id !== s.id);
+  if (s.t === 'l') ED.d.loads = ED.d.loads.filter(l => l.id !== s.id);
+  if (s.t === 'n') { ED.d.nodes = ED.d.nodes.filter(n => n.id !== s.id); ED.d.members = ED.d.members.filter(m => m.a !== s.id && m.b !== s.id); ED.d.loads = ED.d.loads.filter(l => l.n !== s.id); }
+  ED.sel = null; drawBoard(); renderEdSide();
+}
+
+// transformation commands applied to the whole drawing
+function centroid() { const b = bounds({...ED.d, img: null}); return {x: b.x + b.w / 2, y: b.y + b.h / 2, w: b.w, h: b.h}; }
+const CMDS = {
+  'mirror-v': {label: 'Mirror up–down (invert)', note: 'Swaps compression and tension. Loads keep their direction, as gravity does.', run: () => { const c = centroid(); ED.d.nodes.forEach(n => { n.y = 2 * c.y - n.y; }); ED.d.members.forEach(m => { if (m.k === 'c') m.k = 't'; else if (m.k === 't') m.k = 'c'; }); return 'mirror (invert)'; }},
+  'mirror-h': {label: 'Mirror left–right', note: 'Flips the drawing and the loads sideways.', run: () => { const c = centroid(); ED.d.nodes.forEach(n => { n.x = 2 * c.x - n.x; }); ED.d.loads.forEach(l => { l.fx = -l.fx; }); return 'mirror'; }},
+  'scale-x': {label: 'Scale width', input: 1.5, note: 'Stretches the span. Equilibrium is kept; forces change size.', run: k => { const c = centroid(); ED.d.nodes.forEach(n => { n.x = c.x + (n.x - c.x) * k; }); return `scale x ${k}`; }},
+  'scale-y': {label: 'Scale height', input: 1.5, note: 'Taller or flatter. Rankine: equilibrium is kept under the same vertical loads.', run: k => { const c = centroid(); ED.d.nodes.forEach(n => { n.y = c.y + (n.y - c.y) * k; }); return `scale y ${k}`; }},
+  'rotate': {label: 'Rotate 90° with the loads', note: 'A beam under gravity becomes a tower under wind.', run: () => { const c = centroid(); ED.d.nodes.forEach(n => { const dx = n.x - c.x, dy = n.y - c.y; n.x = c.x - dy; n.y = c.y + dx; }); ED.d.loads.forEach(l => { const fx = l.fx; l.fx = -l.fy; l.fy = fx; }); return 'rotate 90° with load'; }},
+  'array': {label: 'Array along the span', input: 2, note: 'Copies the drawing side by side and joins shared nodes.', run: k => {
+    k = Math.max(2, Math.min(8, Math.round(k))); const c = centroid(), dx = c.w || 100, base = clone({nodes: ED.d.nodes, members: ED.d.members, loads: ED.d.loads});
+    for (let i = 1; i < k; i++) {
+      const map = {};
+      base.nodes.forEach(n => { const x = n.x + dx * i, ex = ED.d.nodes.find(o => Math.hypot(o.x - x, o.y - n.y) < 1); if (ex) { map[n.id] = ex.id; } else { const nn = {...n, id: uid('n'), x}; ED.d.nodes.push(nn); map[n.id] = nn.id; } });
+      base.members.forEach(m => { const a = map[m.a], b = map[m.b]; if (!ED.d.members.some(o => (o.a === a && o.b === b) || (o.a === b && o.b === a))) ED.d.members.push({...m, id: uid('m'), a, b}); });
+      base.loads.forEach(l => ED.d.loads.push({...l, id: uid('l'), n: map[l.n]}));
+    }
+    // keep the outermost supports only
+    const sup = ED.d.nodes.filter(n => n.sup); if (sup.length > 2) { const xs = sup.map(n => n.x), mn = Math.min(...xs), mx = Math.max(...xs); sup.forEach(n => { if (n.x !== mn && n.x !== mx) n.sup = null; }); }
+    return `array x${k}`;
+  }}
+};
+function fitDrawing() {
+  const b = bounds({...ED.d, img: null}); if (!ED.d.nodes.length) return;
+  const k = Math.min(1, 660 / Math.max(b.w, 1), 460 / Math.max(b.h, 1)), cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+  ED.d.nodes.forEach(n => { n.x = Math.round(400 + (n.x - cx) * k); n.y = Math.round(300 + (n.y - cy) * k); });
+}
+function runCmd(name) {
+  const cm = CMDS[name]; if (!cm || !ED.d.nodes.length) { toast('Draw something first.'); return; }
+  let k; if (cm.input !== undefined) { k = parseFloat($('cmd-' + name).value); if (!isFinite(k) || k <= 0) { toast('Enter a positive number.'); return; } }
+  edPush(); const label = cm.run(k); fitDrawing(); drawBoard(); renderEdSide();
+  // record it as the command into this stage
+  const slot = ED.key === 'first' ? 'first' : ED.key === 'ib' ? 'ib' : null;
+  if (slot && ED.which === 'form') {
+    const c = ED.c; edit(null, () => { c.cmds[slot] = c.cmds[slot] ? `${c.cmds[slot]} + ${label}` : label; });
+    toast(`Applied “${label}” and recorded it as the command into this stage.`);
+  } else toast(`Applied “${label}”.`);
+}
+function runCheck() {
+  const res = solveDiagram(ED.d);
+  if (res.status === 'empty') { toast('Draw members first.'); return; }
+  ED.check = res; ED.d.check = {status: res.status, mismatches: res.mismatches.length, at: new Date().toISOString()};
+  drawBoard(); renderEdSide();
+}
+function applyColours() {
+  if (!ED.check || !ED.check.forces) return; edPush(); const f = ED.check.forces;
+  ED.d.members.forEach(m => { if (m.id in f && m.k !== 'l') m.k = f[m.id] < 0 ? 'c' : f[m.id] > 0 ? 't' : 'u'; });
+  ED.check = solveDiagram(ED.d); ED.d.check = {status: ED.check.status, mismatches: ED.check.mismatches.length, at: new Date().toISOString()};
+  drawBoard(); renderEdSide(); toast('Member colours now follow the computed forces.');
+}
+function renderEdSide() {
+  const d = ED.d; if (!d) return;
+  const isForm = ED.which === 'form', ch = ED.check;
+  const nN = d.nodes.length, nM = d.members.filter(m => m.k !== 'l').length, nL = d.loads.length, nS = d.nodes.filter(n => n.sup).length;
+  let sel = '';
+  if (ED.sel && ED.sel.t === 'm') { const m = d.members.find(x => x.id === ED.sel.id); if (m) sel = `<div class="sec"><h3>Selected member</h3><label class="field">Kind<select id="s-kind" data-es="kind">${[['c', 'Compression (blue)'], ['t', 'Tension (red)'], ['u', 'Undecided (grey)'], ['l', 'Load line (green)']].map(([v, l]) => `<option value="${v}"${v === m.k ? ' selected' : ''}>${l}</option>`).join('')}</select></label><div class="row"><button class="danger" data-es="del">Remove member</button></div></div>`; }
+  if (ED.sel && ED.sel.t === 'l') { const l = d.loads.find(x => x.id === ED.sel.id); if (l) { const mag = Math.hypot(l.fx, l.fy), ang = Math.round(Math.atan2(l.fy, l.fx) * 180 / Math.PI); sel = `<div class="sec"><h3>Selected load</h3><div class="row2" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="field">Size<input type="number" id="s-mag" data-es="mag" step="0.1" min="0" value="${mag.toFixed(2)}"></label><label class="field">Direction °<input type="number" id="s-ang" data-es="ang" step="15" value="${ang}"></label></div><p class="note">90° points straight down, 0° points right. One unit of force is ${LS} grid units of arrow.</p><div class="row"><button class="danger" data-es="del">Remove load</button></div></div>`; } }
+  if (ED.sel && ED.sel.t === 'n') { const n = d.nodes.find(x => x.id === ED.sel.id); if (n) sel = `<div class="sec"><h3>Selected node</h3><label class="field">Support<select id="s-sup" data-es="sup">${[['', 'None'], ['pin', 'Pin (holds both ways)'], ['roller', 'Roller (holds vertically)']].map(([v, l]) => `<option value="${v}"${(n.sup || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label><div class="row"><button data-es="addload">Add load here</button><button class="danger" data-es="del">Remove node</button></div></div>`; }
+  let chk = '';
+  if (isForm) {
+    let res = '<p class="note">Solves the force in every member from the loads and supports, and compares each result with the colour you drew.</p>';
+    if (ch) {
+      const mm = ch.mismatches.length;
+      if (ch.status === 'unbalanced') res = `<div class="result bad"><b>Not in equilibrium</b>The loads cannot be balanced by these members and supports. The highlighted nodes are where force is left over. Add a member or a support, or move nodes so the shape follows the loads.</div>`;
+      else {
+        const head = ch.status === 'balanced' ? (ch.equations > ch.unknowns ? 'In equilibrium (the shape follows the loads)' : 'In equilibrium (statically determinate)') : `In equilibrium, with ${ch.redundant} redundant force${ch.redundant > 1 ? 's' : ''}`;
+        const body = ch.status === 'indeterminate' ? 'More members than needed, so forces are not unique. The values shown are one balanced set without prestress.' : 'Every member force is fixed by the loads.';
+        res = `<div class="result ${mm ? 'bad' : 'ok'}"><b>${head}</b>${body}${mm ? `<br><br><b>${mm} member colour${mm > 1 ? 's' : ''} disagree${mm > 1 ? '' : 's'} with the result</b>They are dashed in orange. A blue member came out in tension, or a red one in compression.` : '<br>Every colour matches the computed force.'}</div>`;
+      }
+    }
+    chk = `<div class="sec"><h3>Equilibrium check</h3>${res}<div class="row"><button class="primary" data-es="check">Check equilibrium</button>${ch && ch.forces && ch.status !== 'unbalanced' && ch.mismatches.length ? '<button data-es="colours">Use computed colours</button>' : ''}</div><p class="note">${nN} nodes, ${nM} members, ${nL} loads, ${nS} supports.</p></div>`;
+  }
+  const im = d.img;
+  const imgSec = `<div class="sec"><h3>Image</h3><p class="note">Use a sketch, a scan or a figure as the diagram, or trace over it.</p><div class="row"><label class="btn"><input type="file" id="s-file" data-es="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>${im ? 'Replace image' : 'Add image'}</label>${im ? '<button data-es="imgfit">Fit to board</button><button class="danger" data-es="imgdel">Remove</button>' : ''}</div>${im ? `<label class="field">Opacity<input type="range" id="s-op" data-es="op" min="0.1" max="1" step="0.05" value="${im.op ?? 1}"></label><label class="field">Size<input type="range" id="s-sz" data-es="sz" min="0.2" max="2" step="0.02" value="${(im.w / 800).toFixed(2)}"></label>` : ''}<p class="note">You can also drop or paste an image onto the board.</p></div>`;
+  const cmdSec = `<div class="sec"><h3>Transformation commands</h3><p class="note">Apply a command to the whole drawing. ${ED.key === 'first' || ED.key === 'ib' ? 'On a form diagram it is also written into this stage’s command.' : ''}</p><div class="cmdgrid">${Object.entries(CMDS).filter(([, v]) => v.input === undefined).map(([k, v]) => `<button data-cmd="${k}" title="${esc(v.note)}">${esc(v.label)}</button>`).join('')}</div>${Object.entries(CMDS).filter(([, v]) => v.input !== undefined).map(([k, v]) => `<div class="inline"><button data-cmd="${k}" title="${esc(v.note)}">${esc(v.label)}</button><input type="number" id="cmd-${k}" step="0.1" min="0.1" value="${v.input}" aria-label="${esc(v.label)} factor"></div>`).join('')}</div>`;
+  const prevKey = STAGES[STAGES.findIndex(s => s[0] === ED.key) - 1];
+  const copySec = prevKey && hasDrawing(ED.c.stages[prevKey[0]][ED.which]) ? `<div class="sec"><h3>Start from the previous stage</h3><p class="note">Replace this drawing with the ${esc(prevKey[1].toLowerCase())}’s ${ED.which} diagram, then apply a command.</p><div class="row"><button data-es="copyprev">Copy ${esc(prevKey[1].toLowerCase())}</button></div></div>` : '';
+  $('ed-side').innerHTML = sel + chk + cmdSec + copySec + imgSec + `<div class="sec"><h3>Keys</h3><p class="note"><kbd>V</kbd> move · <kbd>C</kbd> compression · <kbd>T</kbd> tension · <kbd>L</kbd> load · <kbd>S</kbd> support · <kbd>E</kbd> erase · <kbd>Esc</kbd> stop drawing · <kbd>Delete</kbd> remove selection</p></div>`;
+}
+$('ed-side').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-es],[data-cmd]'); if (!b || b.tagName === 'INPUT' || b.tagName === 'SELECT' || b.tagName === 'LABEL') return;
+  if (b.dataset.cmd) return runCmd(b.dataset.cmd);
+  const a = b.dataset.es;
+  if (a === 'check') runCheck();
+  else if (a === 'colours') applyColours();
+  else if (a === 'del') delSel();
+  else if (a === 'addload') { const n = ED.d.nodes.find(x => x.id === ED.sel.id); if (n) { edPush(); const l = {id: uid('l'), n: n.id, fx: 0, fy: 1}; ED.d.loads.push(l); ED.sel = {t: 'l', id: l.id}; drawBoard(); renderEdSide(); } }
+  else if (a === 'imgdel') { edPush(); ED.d.img = null; drawBoard(); renderEdSide(); }
+  else if (a === 'imgfit') { edPush(); fitImage(ED.d.img); drawBoard(); renderEdSide(); }
+  else if (a === 'copyprev') { const pk = STAGES[STAGES.findIndex(s => s[0] === ED.key) - 1][0]; edPush(); ED.d = clone(ED.c.stages[pk][ED.which]); ED.d.check = null; ED.check = null; ED.sel = null; drawBoard(); renderEdSide(); toast('Copied. Now apply a command or redraw.'); }
+});
+let edInputT = 0;
+$('ed-side').addEventListener('input', ev => {
+  const t = ev.target, a = t.dataset.es; if (!a) return;
+  if (a === 'op' || a === 'sz') {
+    if (!ED.d.img) return;
+    if (Date.now() - edInputT > 1200) edPush(); edInputT = Date.now();
+    if (a === 'op') ED.d.img.op = +t.value;
+    else { const im = ED.d.img, cx = im.x + im.w / 2, cy = im.y + im.h / 2, k = +t.value, ar = im.h / im.w; im.w = 800 * k; im.h = im.w * ar; im.x = cx - im.w / 2; im.y = cy - im.h / 2; }
+    drawBoard();
+  }
+});
+$('ed-side').addEventListener('change', async ev => {
+  const t = ev.target, a = t.dataset.es; if (!a) return;
+  if (a === 'file') { const f = t.files && t.files[0]; t.value = ''; if (f) addBoardImage(f); return; }
+  const s = ED.sel; if (!s) return;
+  edPush();
+  if (a === 'kind') { const m = ED.d.members.find(x => x.id === s.id); if (m) m.k = t.value; }
+  if (a === 'sup') { const n = ED.d.nodes.find(x => x.id === s.id); if (n) n.sup = t.value || null; }
+  if (a === 'mag' || a === 'ang') {
+    const l = ED.d.loads.find(x => x.id === s.id); if (!l) return;
+    const mag = a === 'mag' ? Math.max(0, +t.value) : Math.hypot(l.fx, l.fy), ang = (a === 'ang' ? +t.value : Math.atan2(l.fy, l.fx) * 180 / Math.PI) * Math.PI / 180;
+    l.fx = Math.round(Math.cos(ang) * mag * 1000) / 1000; l.fy = Math.round(Math.sin(ang) * mag * 1000) / 1000;
+  }
+  drawBoard(); renderEdSide();
+});
+function fitImage(im) { if (!im) return; const ar = (im.ih || 3) / (im.iw || 4); let w = 760, h = w * ar; if (h > 560) { h = 560; w = h / ar; } im.w = w; im.h = h; im.x = 400 - w / 2; im.y = 300 - h / 2; }
+async function addBoardImage(file) {
+  try {
+    statusUI('Adding image…');
+    const st = await storeImage(file); edPush();
+    ED.d.img = Object.assign({op: hasDrawing({...ED.d, img: null}) ? 0.45 : 1}, st); fitImage(ED.d.img);
+    drawBoard(); renderEdSide(); toast('Image added. Draw over it, or keep it as the diagram.');
+  } catch (err) { toast(imgError(err)); }
+  statusUI();
+}
+const boardWrap = document.querySelector('.board-wrap');
+boardWrap.addEventListener('dragover', ev => { if (ev.dataTransfer && [...ev.dataTransfer.types].includes('Files')) ev.preventDefault(); });
+boardWrap.addEventListener('drop', ev => { ev.preventDefault(); const f = ev.dataTransfer && [...ev.dataTransfer.files].find(x => x.type.startsWith('image/')); if (f) addBoardImage(f); });
+document.addEventListener('paste', ev => {
+  if ($('ed').hidden) return;
+  const f = ev.clipboardData && [...ev.clipboardData.files].find(x => x.type.startsWith('image/'));
+  if (f) { ev.preventDefault(); addBoardImage(f); }
+});
+$('ed').querySelector('.ed-bar').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-ed]'); if (!b) return;
+  const a = b.dataset.ed;
+  if (a === 'done') closeEditor(true);
+  else if (a === 'cancel') closeEditor(false);
+  else if (a === 'undo') edUndo();
+  else if (a === 'redo') edRedo();
+});
+
+// ---------- GitHub copy: the shared cases live in cases.json next to the page ----------
+async function loadRepoCases() {
+  if (window.claude) return;
+  let g; try { const r = await fetch('cases.json', {cache: 'no-store'}); if (!r.ok) return; g = await r.json(); } catch (e) { return; }
+  if (!g || !Array.isArray(g.cases)) return;
+  baseKey = 'repo:' + (g.savedAt || ''); let next = g, rest = false;
+  try { const d = JSON.parse(localStorage.getItem(DKEY) || 'null'); if (d && d.base === baseKey && d.state && Array.isArray(d.state.cases)) { next = d.state; rest = true; } } catch (e) { /* no draft */ }
+  state = next; state.cases = state.cases.slice(0, MAXC); state.rules = state.rules || [];
+  dirty = rest; undoS.length = 0; redoS.length = 0; histUI();
+  curId = (state.cases[0] || {}).id || null; render(); statusUI();
+  if (rest) toast('Restored your unsaved edits from this browser.');
+}
+
+// ---------- start ----------
+histUI(); capsUI(); render(); statusUI(); loadRepoCases();
+if (restored) toast('Restored your unsaved edits from this browser.');
+})();
+</script>
+
+</body>
+</html>
