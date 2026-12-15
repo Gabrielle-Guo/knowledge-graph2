@@ -1,0 +1,63 @@
+# Changelog
+
+The knowledge graph (`knowledge-graph.html`, `knowledge-graph.json`) and its function library (`FUNCTIONS.md`). Newest first. Each entry names the library version the graph uses, so a version can be cited.
+
+## 2026-12-15 · library v17 · tag `v2026.12.15`
+
+- **Two kinds of function, 15 in all.**
+  - **Connective way** changes the topology: Divide, Split, Connect, Extend, Remove, Duplicate, Array, Move, Rotate, Flip, Merge.
+  - **Parameter** keeps the topology. Geometry: Asymmetric, Scale. Force: ChangeForce, Load.
+- **CEM after every step.** Every circle on a pipeline is a result in equilibrium; signs and curved shapes are CEM results, not steps.
+- **Single functions where possible**; chain up to three only when a step needs them together.
+- **Rules added:**
+  - Duplicate or Array only when the copies end up in the same circle.
+  - Where parts join, each link says how it joins (Merge or Connect); no `base`.
+  - Boundaries between look-alike functions (Scale / Asymmetric, Move / Asymmetric, Extend / Connect, Duplicate / Array, Split / Divide).
+- **Side links** (dotted) show how members come in before they carry force: MA3a, ST3a, MI1a. The main steps go straight.
+- **Cases restructured:**
+  - Ingalls: divided arch, Array of three arches, cables, Extend, Load.
+  - Khudi Bari: P1 straight to KB5a; KB5a → KB6 by Connect and Load.
+  - HSBC: HS3 → Array → HS5c → Asymmetric → HS6.
+  - Sendai: T1 + T2 → SM1a, then one more T1 → SM1.
+  - Chiasso: twin columns MA2b; MA3 → MA4 by ChangeForce.
+  - Winterthur: T2 → WI1 by Scale, with P3 → WI1 kept as an alternative route; WI2b → WI2c by Divide → Connect.
+  - Sofiero: SO2 → SO3 Split → Connect (V webs).
+- The legend lists every function with its meaning, the boundaries and the CEM rule.
+- `knowledge-graph2` is now the main repository; `knowledge-graph` is no longer updated.
+
+## 2026-12-14 · library v10
+
+- Every step checked against its drawings; missing functions added (Merge where copies share nodes, Load as its own step, apex moves).
+- Six new in-between circles; corrections to MI1 → MI2, HS1 → MI1, T1 → SM1, IG1.
+
+## 2026-12-10 · library v10
+
+- Winterthur: load first, then the tie-down at B, then the tie moved under the roof at T.
+- Serpentine: roof frames from KB2 on four legs.
+- Chains Split → Move → Merge and Load → AddNode → Connect allowed.
+
+## 2026-12-08 · library v9
+
+- Library cut to 11 functions in three groups: collective way, parameter, force. No CEM function: every circle is CEM-checked.
+- Removed: Extend, Truncate, Branch, PolarArray, Array, Lengthen, Mirror, Close, Ring, CEM, Scale, FlipLoad.
+- Basic shapes P1–P4 related by `Flip(XY, loads)` and "loads reversed".
+
+## 2026-12-05
+
+- Pipeline highlight for each case and a Comment button.
+
+## 2026-12-04
+
+- Submissions: a reviewer's graph arrives as a pull request with a file in `submissions/`, checked by `scripts/diff_graph.py`.
+
+## 2026-12-02 · library v6
+
+- Split routes as main steps, Merge routes as dashed alternative routes; Ingalls reorganised.
+
+## 2026-11-26 to 11-30
+
+- Every link written as functions from a library, with templates and values to fill; three new cases; layout passes; Split and Orient functions.
+
+## 2026-11-11 to 11-25
+
+- Graph editor, photo fetch workflow, Equilibrium Case Lab, and the blank Knowledge Graph page.

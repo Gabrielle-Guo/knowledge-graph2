@@ -8,6 +8,7 @@ Every transformation link in `knowledge-graph.json` is written with a small set 
 - **CEM after every step.** Every circle on a pipeline is a result in equilibrium, found by CEM (Combinatorial Equilibrium Modeling). Signs (+ tension, − compression) and curved shapes are CEM results written on the circle, not steps.
 - **Single functions where possible**; chain up to three with → only when a step needs them together (e.g. `Divide → Connect → Load`). One call can act on several objects, separated by `;`.
 - **Duplicate or Array only when the copies end up in the same circle.** When a part comes from another circle, link that circle: the link already brings a fresh copy (one more T1 into SM1).
+- **Boundaries between look-alike functions:** Scale if every length changes by one factor per axis, otherwise Asymmetric; Move for a whole part moved rigidly, Asymmetric for single nodes; Extend when the member makes its own new end node along a reaction or a load, Connect when both nodes already exist; Duplicate for one copy, Array for more than two; Split turns a node into two, Divide adds nodes along a member.
 - **Joins:** where parts join, each incoming link says how its part joins (Merge or Connect).
 - `?` is a value still to fill; `≈` is a measured value. `[intent: type]` marks a step chosen for an architectural reason. `+=` means a circle has a second incoming link. Each step has a `why:` line.
 - **Related links** (thin lines) are relations, not steps, e.g. `Flip(XY, loads)` between the basic shapes. **Alternative routes** (dashed) reach a circle another way and are listed after their pipeline. **Side links** (dotted) show how the members of a step come in before they carry force (grey 0); they are not steps.
@@ -18,7 +19,7 @@ Every transformation link in `knowledge-graph.json` is written with a small set 
 
 Axes and node names: X = span, Y = depth, Z = up (as in Rhino). 2D prototypes are drawn in the XZ plane, so a turn inside the drawing is a rotation about Y. Node names are fixed from the prototypes and kept through every step: apex or tip A, supports or base corners B (left) and C (right). Members are named by their end nodes (AB, AC, BC). Divide numbers its nodes from the first-named end (BC1, BC2 …; BCi = each of them); copies get primes (A′, A″); a ground node takes the name of the node above it with g (Ag).
 
-How a link is written: 1. Two kinds of function. Connective way decides which nodes there are and what connects to what (the topology): Divide, Split, Connect, Extend, Remove, Duplicate, Array, Move, Rotate, Flip, Merge. Parameter keeps the topology and changes either the geometry (Asymmetric, usually with an intent; Scale, even) or the forces (ChangeForce, Load). 2. Every circle on a pipeline is a result in equilibrium found by CEM (Combinatorial Equilibrium Modeling). Signs (+ tension, − compression) and curved shapes are CEM results written on the circle; they are not a step. 3. Write a step as single functions where possible. Chain up to three with → only when the step needs them together, e.g. Divide → Connect → Load. 4. One call can act on several objects, each with its own values, separated by ;  e.g. Asymmetric(A, d1=?; A′, d2=?). 5. A special case is the same function with a special value (Divide n=2 = the middle node; Rotate θ=180°), so equal templates show the family across cases. 6. Order: the symmetric connective way first, then the asymmetry, then what closes it. 7. [intent: type] after a function marks a step chosen for an architectural reason (use, span, light, form, site, construction). 8. Write ? for a value still to fill and ≈ for a measured one; name every number (n=, θ=, d=, s=, F=). 9. Duplicate (or Array) only when the copies end up in the same circle; when a part comes from another circle, link that circle — the link already brings a fresh copy (one more T1 into SM1). Where parts join, each incoming link says how its part joins (Merge or Connect); base marks a part that stays as it is. 10. Each link has a note: what this step does in this case. 11. An alternative route (dashed link) reaches the same circle another way; it is a substitute, not a step, and is listed after the pipeline. 12. A side link (dotted) shows how the members of a step come in before they carry force (grey 0); it is not a step, and its circle is not on the pipeline.
+How a link is written: 1. Two kinds of function. Connective way decides which nodes there are and what connects to what (the topology): Divide, Split, Connect, Extend, Remove, Duplicate, Array, Move, Rotate, Flip, Merge. Parameter keeps the topology and changes either the geometry (Asymmetric, usually with an intent; Scale, even) or the forces (ChangeForce, Load). 2. Every circle on a pipeline is a result in equilibrium found by CEM (Combinatorial Equilibrium Modeling). Signs (+ tension, − compression) and curved shapes are CEM results written on the circle; they are not a step. 3. Write a step as single functions where possible. Chain up to three with → only when the step needs them together, e.g. Divide → Connect → Load. 4. One call can act on several objects, each with its own values, separated by ;  e.g. Asymmetric(A, d1=?; A′, d2=?). 5. A special case is the same function with a special value (Divide n=2 = the middle node; Rotate θ=180°), so equal templates show the family across cases. 6. Order: the symmetric connective way first, then the asymmetry, then what closes it. 7. [intent: type] after a function marks a step chosen for an architectural reason (use, span, light, form, site, construction). 8. Write ? for a value still to fill and ≈ for a measured one; name every number (n=, θ=, d=, s=, F=). 9. Duplicate (or Array) only when the copies end up in the same circle; when a part comes from another circle, link that circle — the link already brings a fresh copy (one more T1 into SM1). Where parts join, each incoming link says how its part joins (Merge or Connect); base marks a part that stays as it is. 10. Each link has a note: what this step does in this case. 11. An alternative route (dashed link) reaches the same circle another way; it is a substitute, not a step, and is listed after the pipeline. 12. A side link (dotted) shows how the members of a step come in before they carry force (grey 0); it is not a step, and its circle is not on the pipeline. 13. Boundaries between look-alike functions: Scale if every length changes by one factor per axis, otherwise Asymmetric; Move for a whole part moved rigidly, Asymmetric for single nodes; Extend when the member makes its own new end node along a reaction or a load, Connect when both nodes already exist; Duplicate for one copy, Array for more than two; Split turns a node into two, Divide adds nodes along a member.
 
 ## Functions
 ### Connective way
@@ -28,17 +29,17 @@ F1 Divide(member, n): Add n − 1 new nodes on a member, splitting it into n par
    3. Special value: n = 2 gives one node, BC1, the midpoint.
    Grasshopper: Divide Curve. Equilibrium: The new nodes are straight-through joints until they are connected or loaded.
    Values used so far: n: 2 ×4, 8 ×2, ? ×5, 3 ×2
-F2 Split(node, k, d): Turn one node into k nodes, set them apart by d and join them with a new member: the split already includes the connection between the two points (cuts an apex off, P1 → T1).
+F2 Split(node, k, d): Turn one node into k nodes, set them apart by d and join them with a new member: the split already includes the connection between the two points (cuts an apex off, P1 → T1). Boundary with Divide: Split turns an existing node into two joined by a member; Divide adds new nodes along a member.
    1. Pick the node, e.g. A.
    2. Write k (usually 2) and the distance d between the new nodes A′ and A″.
    3. The member A′–A″ comes with the split; the old members stay with the copy on their side.
    Grasshopper: Duplicate point + Line. Equilibrium: A new member and a new node change the load paths: CEM finds the new form.
    Values used so far: k: 2 ×4 · d: ? ×4
-F3 Connect(node pairs): Join two existing nodes with a new member: close a shape, brace it, hang it, tie copies together.
+F3 Connect(node pairs): Join two existing nodes with a new member: close a shape, brace it, hang it, tie copies together. Boundary with Extend: both nodes must already exist (from Divide, Split, a copy or the prototype); a member to a new node along a reaction or load is Extend.
    1. Name each pair by its nodes, e.g. B-C or BCi-arch.
    2. Several pairs are separated by ;
    Grasshopper: Line. Equilibrium: A new member is a new load path.
-F4 Extend(node, direction, d | to ground): Grow a new member from a node in the vertical direction of its support reaction or of an external force: to the ground (a support, a leg, a pier) or by d (a hanger, a mast).
+F4 Extend(node, direction, d | to ground): Grow a new member from a node in the vertical direction of its support reaction or of an external force: to the ground (a support, a leg, a pier) or by d (a hanger, a mast). Boundary with Connect: Extend makes the new end node itself, along the vertical of a reaction or a load; Connect only joins nodes that already exist.
    1. Pick the node(s), e.g. A or B, C.
    2. Write the direction (−Z = down) and either d or to ground.
    3. The new end node takes the name of the node with g on the ground (Ag) or h for a hanger end (Bh).
@@ -48,7 +49,7 @@ F5 Remove(members): Delete members (or nodes with their members). Usually follow
    1. Pick the members by their end nodes (e.g. BC) or by a short name (cross ties).
    2. Delete them; a node left with no members is deleted too.
    Grasshopper: Cull. Equilibrium: The structure may become a mechanism until the Connect or Merge that follows.
-F6 Duplicate(part, n=2): Make one copy of a part, so there are two in the same circle. The copy is then moved, rotated or flipped into place and connected or merged: it works on the global structure. When a part comes from another circle, link that circle instead: the link already brings a fresh copy.
+F6 Duplicate(part, n=2): Make one copy of a part, so there are two in the same circle. The copy is then moved, rotated or flipped into place and connected or merged: it works on the global structure. When a part comes from another circle, link that circle instead: the link already brings a fresh copy. Boundary with Array: one copy (two in all) is Duplicate; more than two at an equal step is Array.
    1. Pick the part, e.g. P1 or a frame.
    2. The copy gets primes (A′, B′, C′).
    Grasshopper: Copy. Equilibrium: Two parts carry the load together once they are joined.
@@ -58,7 +59,7 @@ F7 Array(part, n, axis, d | θ): Make more than two copies at an equal step: alo
    2. Write n, the axis, and d (linear) or θ (polar).
    Grasshopper: Linear Array / Polar Array. Equilibrium: The copies are then connected or merged into one structure.
    Values used so far: n: 6, 3, ? ×6, 7, 13 · θ: 60° · d: ? ×4
-F8 Move(part, direction, d): Move a whole part (a copy, a frame) rigidly by d; its shape stays. To move single nodes off symmetry, use Asymmetric; to change sizes evenly, use Scale.
+F8 Move(part, direction, d): Move a whole part (a copy, a frame) rigidly by d; its shape stays. To move single nodes off symmetry, use Asymmetric; to change sizes evenly, use Scale. Boundary with Asymmetric: Move shifts a whole part rigidly and its shape stays; moving single nodes is Asymmetric.
    1. Pick the part (usually the copy just made).
    2. Write the direction (X, Y, Z, ±) and d = ?.
    Grasshopper: Move. Equilibrium: A rigid move keeps the part in equilibrium.
@@ -78,12 +79,12 @@ F11 Merge(node = node): Make two nodes that meet into one shared node: joins a m
    Grasshopper: Combine & Clean. Equilibrium: Shared nodes pass force between the parts.
    Values used so far: A: A · KB3: ?: ? · ?: ? ×3 · KB6: ?: ? · B: C, B′=B″, B ×2 · C: C′, B′ ×2, C′=C″, C ×2, B · KB7: ?: ? · SP4e: feet: wall corners · SP1b row: side: ? · SP1c row: side: ? · SP1c row′: side: ? · SP1 row: side: ? · A1: A1 ×2 · A2: A2 ×2 · C′: C
 ### Parameter · geometry
-F12 Asymmetric(node, direction, d): An asymmetric operation: move one node (or a few, by different amounts) so the form is no longer symmetric; the topology stays. Usually with an [intent] tag (WI2 → WI2a).
+F12 Asymmetric(node, direction, d): An asymmetric operation: move one node (or a few, by different amounts) so the form is no longer symmetric; the topology stays. Usually with an [intent] tag (WI2 → WI2a). Boundary with Scale: if any node moves differently from the rest (one side, one node, off-centre, different amounts), it is Asymmetric, even when the change is small.
    1. Pick the node(s), e.g. C or A, A′ with different values.
    2. Write the direction and d = ?.
    Grasshopper: Move (points). Equilibrium: The form changes; CEM finds the new equilibrium.
    Values used so far: d: ? ×6
-F13 Scale(part, axis, s): Change the size evenly, in every direction or along one axis (X, Y or Z): every length that way times s; the topology stays (T2 → WI1, flatter).
+F13 Scale(part, axis, s): Change the size evenly, in every direction or along one axis (X, Y or Z): every length that way times s; the topology stays (T2 → WI1, flatter). Boundary with Asymmetric: if every length changes by one factor per axis (the same s for all lengths along X, along Y, along Z), it is Scale.
    1. Pick the part.
    2. Write the axis (or none for all) and s = ?.
    Grasshopper: Scale. Equilibrium: The angles change with the proportions, so CEM finds the new forces.

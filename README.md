@@ -1,5 +1,7 @@
 # Equilibrium Prototype Knowledge Graph
 
+This is the main repository. Changes are listed in [`CHANGELOG.md`](CHANGELOG.md); each release is tagged (latest: `v2026.12.15`, function library v17).
+
 An editable version of the knowledge graph from RGC proposal 27628327, *Form-Finding Based on Equilibrium Prototypes*. It is drawn in the notation of the proposal's Figure 3:
 
 - **Arch-cable** is the core prototype, and **Triangular Arch** and **Triangular Cable** are the original prototypes that combine into it.
@@ -44,13 +46,18 @@ Each case runs along the same chain as the graph: **2D prototype → first-step 
 
 The working copy is the Claude version of the lab, which saves every change. To update this public copy, use **Export → JSON** there and upload the file here as `lab/cases.json`, replacing the old one.
 
-## Blank knowledge graph
+## Knowledge graph
 
 **Open it:** https://gabrielle-guo.github.io/knowledge-graph2/knowledge-graph.html
 
-The same buttons as the graph editor. It now holds seven pipelines that start from four 2D triangles (P1–P4) and end at seven built cases. Select any circle and click **Draw** to draft its form and force diagram, with blue for compression, red for tension and green for loads, then check its equilibrium. To share a version here, use **Submit to GitHub**; it is saved as `knowledge-graph.json`.
+Ten pipelines that start from 2D prototypes (SP1, V1, P1–P4) and end at ten built cases. Select any circle and click **Draw** to draft its form and force diagram, with blue for compression, red for tension and green for loads, then check its equilibrium. To share a version here, use **Submit to GitHub**; it is saved as `knowledge-graph.json`.
 
-Every transformation link is written as calls to a small function library (Divide, Move, Truncate, Branch, Extend, Remove, Connect, Scale, Rotate, Mirror, FlipLoad, Array, PolarArray, Superpose, and Intent for steps driven by architectural intent). Links that call the same function carry the same coloured tag, and the same call text means the same parameters. Click a function in the side panel to see its step-by-step definition and highlight its links. [`FUNCTIONS.md`](FUNCTIONS.md) lists the library and each case's pipeline as plain text an LLM can read.
+Every transformation link is written with a library of 15 basic functions in two kinds:
+
+- **Connective way** (the topology): Divide, Split, Connect, Extend, Remove, Duplicate, Array, Move, Rotate, Flip, Merge.
+- **Parameter** (same topology): geometry, Asymmetric and Scale; force, ChangeForce and Load.
+
+Every circle on a pipeline is a result in equilibrium found by CEM; signs and curved shapes are results, not steps. Links that call the same function carry the same coloured tag. Click a function in the side panel to see its definition and highlight its links. [`FUNCTIONS.md`](FUNCTIONS.md) lists the library, its rules and each case's pipeline as plain text an LLM can read.
 
 ## Comments and suggestions
 
