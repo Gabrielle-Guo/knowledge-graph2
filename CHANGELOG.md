@@ -2,6 +2,16 @@
 
 The knowledge graph (`knowledge-graph.html`, `knowledge-graph.json`) and its function library (`FUNCTIONS.md`). Newest first. Each entry names the library version the graph uses, so a version can be cited.
 
+## 2026-12-16 · library v26
+
+- **Grasshopper or CEM check on every step.** Each step's note ends with `[check in: Grasshopper]` (copies, places or extends parts already in equilibrium) or `[check in: CEM — …]` naming what to set in CEM: loads, a sign, node position / trail length, deviation force, new members, new supports, merged parts. In the JSON each step has `tool`: `GH` (30) or `CEM` (41).
+- Renamed: Divide → **DivideEdge**, Split → **SplitNode**.
+- New **Branch** (F17): a tip forks into k new members. Stuttgart rebuilt from the sketch: SP1 → ST1 Flip, ST1 → ST2 ExtendToSupport, ST2 → ST2b Branch, ST2b → ST3 Connect, then ST4, ST5.
+- Millau: MI1 is three HS1 at three sizes, `Array → Scale → Merge`. Side circle MI1a deleted.
+- Sendai: T1 → SM1 `Duplicate → Move → Merge`; T2 → SM1 Move.
+- Serpentine: SP3 is the Array result of SP1, SP1b and SP1c; SP3 → SP5 `Duplicate → Rotate → Merge`.
+- Khudi Bari: KB7 deleted; KB6 → KB8 `Duplicate → Rotate`; KB3 merges straight into KB8.
+
 ## 2026-12-16 · library v23
 
 - ExtendToSupport covers both cases: to the ground, or by d for a hanger in the support direction.
