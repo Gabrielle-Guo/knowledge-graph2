@@ -52,10 +52,10 @@ The working copy is the Claude version of the lab, which saves every change. To 
 
 Ten pipelines that start from 2D prototypes (SP1, V1, P1–P4) and end at ten built cases. Select any circle and click **Draw** to draft its form and force diagram, with blue for compression, red for tension and green for loads, then check its equilibrium. To share a version here, use **Submit to GitHub**; it is saved as `knowledge-graph.json`.
 
-Every transformation link is written with a library of 15 basic functions in two kinds:
+Every transformation link is written with a library of 16 basic functions in two kinds:
 
 - **Connectivity** (the topology): Divide, Split, Connect, ExtendToSupport, Ring, Duplicate, Array, Move, Rotate, Flip, Merge.
-- **Parameter** (same topology): geometry, Asymmetric and Scale; force, ChangeForce and Load.
+- **Parameter** (same topology): geometry, Asymmetric, Scale and Unparallel; force, ChangeForce and Load.
 
 Every circle on a pipeline is a result in equilibrium found by CEM; signs and curved shapes are results, not steps. Links that call the same function carry the same coloured tag. Click a function in the side panel to see its definition and highlight its links. [`FUNCTIONS.md`](FUNCTIONS.md) lists the library, its rules and each case's pipeline as plain text an LLM can read.
 

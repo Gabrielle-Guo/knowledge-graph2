@@ -1,6 +1,6 @@
 {
  "v": 2,
- "savedAt": "2026-12-16T03:12:21.000Z",
+ "savedAt": "2026-12-16T03:25:37.000Z",
  "board": {
   "w": 2761,
   "h": 1957
@@ -957,8 +957,8 @@
   },
   {
    "id": "nmwx8y8ymhf",
-   "x": 864,
-   "y": 887,
+   "x": 901,
+   "y": 841,
    "t": "ib",
    "r": 38,
    "glyph": "",
@@ -977,8 +977,8 @@
   },
   {
    "id": "nmwx8yu376",
-   "x": 580,
-   "y": 774,
+   "x": 572,
+   "y": 938,
    "t": "ib",
    "r": 38,
    "glyph": "",
@@ -1016,8 +1016,8 @@
   },
   {
    "id": "nmwx9dy3bgk",
-   "x": 426,
-   "y": 884,
+   "x": 456,
+   "y": 810,
    "t": "case",
    "r": 49,
    "label": "Ingalls Rink",
@@ -1094,8 +1094,8 @@
   },
   {
    "id": "nmwxbfm2s3d",
-   "x": 751,
-   "y": 808,
+   "x": 786,
+   "y": 935,
    "t": "ib",
    "r": 38,
    "glyph": "",
@@ -1233,8 +1233,8 @@
   },
   {
    "id": "nig5load",
-   "x": 581,
-   "y": 891,
+   "x": 687,
+   "y": 808,
    "t": "ib",
    "r": 38,
    "glyph": "",
@@ -1759,11 +1759,11 @@
    "a": "nmwx6xsi9lv",
    "b": "nmwx6xtst11",
    "k": "tr",
-   "l": "Asymmetric(mast foot, −Z, d=?)",
+   "l": "Unparallel(stay pair, θ=?)",
    "ar": "end",
    "bend": 0,
    "lp": 0.5,
-   "note": "An asymmetric operation on the pylon: its foot moves far down, so the mast becomes a tall pier below the deck."
+   "note": "One pair of parallel stays is turned so the two are no longer parallel: the cable fan changes and the pylon takes its tall form."
   },
   {
    "id": "emwx6ye6v45",
@@ -2363,7 +2363,7 @@
  },
  "functions": {
   "axes": "X = span, Y = depth, Z = up (as in Rhino). 2D prototypes are drawn in the XZ plane, so a turn inside the drawing is a rotation about Y. Node names are fixed from the prototypes and kept through every step: apex or tip A, supports or base corners B (left) and C (right). Members are named by their end nodes (AB, AC, BC). Divide numbers its nodes from the first-named end (BC1, BC2 …; BCi = each of them); copies get primes (A′, A″); a ground node takes the name of the node above it with g (Ag).",
-  "rules": "1. Two kinds of function. Connectivity decides which nodes there are and what connects to what (the topology): Divide, Split, Connect, ExtendToSupport, Ring, Duplicate, Array, Move, Rotate, Flip, Merge. Parameter keeps the topology and changes either the geometry (Asymmetric, usually with an intent; Scale, even) or the forces (ChangeForce, Load). 2. Every circle on a pipeline is a result in equilibrium found by CEM (Combinatorial Equilibrium Modeling). Signs (+ tension, − compression) and curved shapes are CEM results written on the circle; they are not a step. 3. Write a step as single functions where possible. Chain up to three with → only when the step needs them together, e.g. Divide → Connect → Load. 4. One call can act on several objects, each with its own values, separated by ;  e.g. Asymmetric(A, d1=?; A′, d2=?). 5. A special case is the same function with a special value (Divide n=2 = the middle node; Rotate θ=180°), so equal templates show the family across cases. 6. Order: the symmetric connectivity first, then the asymmetry, then what closes it. 7. [intent: type] after a function marks a step chosen for an architectural reason (use, span, light, form, site, construction). 8. Write ? for a value still to fill and ≈ for a measured one; name every number (n=, θ=, d=, s=, F=). 9. Duplicate (or Array) only when the copies end up in the same circle; when a part comes from another circle, link that circle — the link already brings a fresh copy (one more T1 into SM1). Where parts join: a part placed by Move, Rotate or Flip (after Duplicate or Array, or from another circle) shares the nodes it lands on, so no Merge is needed; Merge is only for parts from different circles joined as they stand, and each such link names the node pairs; Connect adds new members. 10. Each link has a note: what this step does in this case. 11. An alternative route (dashed link) reaches the same circle another way; it is a substitute, not a step, and is listed after the pipeline. 12. A side link (dotted) shows how the members of a step come in before they carry force (grey 0); it is not a step, and its circle is not on the pipeline. 13. Boundaries between look-alike functions: Scale if every length changes by one factor per axis, otherwise Asymmetric; Move for a whole part moved rigidly, Asymmetric for single nodes; ExtendToSupport when the member makes its own new end node along a reaction or a load, Connect when both nodes already exist; Duplicate for one copy, Array for more than two; Split turns a node into two, Divide adds nodes along a member; Ring when radial members become a ring.",
+  "rules": "1. Two kinds of function. Connectivity decides which nodes there are and what connects to what (the topology): Divide, Split, Connect, ExtendToSupport, Ring, Duplicate, Array, Move, Rotate, Flip, Merge. Parameter keeps the topology and changes either the geometry (Asymmetric, usually with an intent; Scale, even; Unparallel, a pair of parallel bars) or the forces (ChangeForce, Load). 2. Every circle on a pipeline is a result in equilibrium found by CEM (Combinatorial Equilibrium Modeling). Signs (+ tension, − compression) and curved shapes are CEM results written on the circle; they are not a step. 3. Write a step as single functions where possible. Chain up to three with → only when the step needs them together, e.g. Divide → Connect → Load. 4. One call can act on several objects, each with its own values, separated by ;  e.g. Asymmetric(A, d1=?; A′, d2=?). 5. A special case is the same function with a special value (Divide n=2 = the middle node; Rotate θ=180°), so equal templates show the family across cases. 6. Order: the symmetric connectivity first, then the asymmetry, then what closes it. 7. [intent: type] after a function marks a step chosen for an architectural reason (use, span, light, form, site, construction). 8. Write ? for a value still to fill and ≈ for a measured one; name every number (n=, θ=, d=, s=, F=). 9. Duplicate (or Array) only when the copies end up in the same circle; when a part comes from another circle, link that circle — the link already brings a fresh copy (one more T1 into SM1). Where parts join: a part placed by Move, Rotate or Flip (after Duplicate or Array, or from another circle) shares the nodes it lands on, so no Merge is needed; Merge is only for parts from different circles joined as they stand, and each such link names the node pairs; Connect adds new members. 10. Each link has a note: what this step does in this case. 11. An alternative route (dashed link) reaches the same circle another way; it is a substitute, not a step, and is listed after the pipeline. 12. A side link (dotted) shows how the members of a step come in before they carry force (grey 0); it is not a step, and its circle is not on the pipeline. 13. Boundaries between look-alike functions: Scale if every length changes by one factor per axis, otherwise Asymmetric; Unparallel when a pair of parallel bars stops being parallel; Move for a whole part moved rigidly, Asymmetric for single nodes; ExtendToSupport when the member makes its own new end node along a reaction or a load, Connect when both nodes already exist; Duplicate for one copy, Array for more than two; Split turns a node into two, Divide adds nodes along a member; Ring when radial members become a ring.",
   "ruleList": [],
   "list": [
    {
@@ -2576,6 +2576,22 @@
     "gh": "Scale",
     "eq": "kept",
     "eqNote": "The angles change with the proportions, so CEM finds the new forces."
+   },
+   {
+    "id": "F16",
+    "name": "Unparallel",
+    "sig": "Unparallel(member pair, θ)",
+    "color": "#4d7c0f",
+    "group": "Parameter · geometry",
+    "short": "a pair of parallel bars turned unparallel",
+    "def": "Turn one pair of parallel members (e.g. two stays of a cable fan) so they are no longer parallel, by an angle θ; the topology stays (MI1 → MI2). Boundary with Asymmetric: Unparallel is for a pair of parallel bars; other uneven node moves are Asymmetric.",
+    "steps": [
+     "Name the pair of parallel members.",
+     "Write the angle θ = ? between them after the change."
+    ],
+    "gh": "Rotate (line)",
+    "eq": "re-check",
+    "eqNote": "The pair now meets at an angle, so the forces in the two bars change; CEM finds the new form."
    },
    {
     "id": "F14",
