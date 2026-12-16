@@ -2,8 +2,10 @@
 
 The knowledge graph (`knowledge-graph.html`, `knowledge-graph.json`) and its function library (`FUNCTIONS.md`). Newest first. Each entry names the library version the graph uses, so a version can be cited.
 
-## 2026-12-16 · library v18
+## 2026-12-16 · library v20
 
+- No Merge after Duplicate, Array, Move, Rotate or Flip: placed parts share the nodes they land on. Merge only joins parts from different circles as they stand (KB8, SP5, MA5, Sendai).
+- New **Ring** (F5): radial members become a ring in one step (KB2 → KB3, SM2 → SM3). **Remove** deleted.
 - Renamed: Connective way → **Connectivity**; Extend → **ExtendToSupport**.
 - Side circles MA3a and ST3a deleted; MI1a stays as the one side link.
 

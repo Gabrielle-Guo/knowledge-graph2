@@ -54,7 +54,7 @@ Ten pipelines that start from 2D prototypes (SP1, V1, P1–P4) and end at ten bu
 
 Every transformation link is written with a library of 15 basic functions in two kinds:
 
-- **Connectivity** (the topology): Divide, Split, Connect, ExtendToSupport, Remove, Duplicate, Array, Move, Rotate, Flip, Merge.
+- **Connectivity** (the topology): Divide, Split, Connect, ExtendToSupport, Ring, Duplicate, Array, Move, Rotate, Flip, Merge.
 - **Parameter** (same topology): geometry, Asymmetric and Scale; force, ChangeForce and Load.
 
 Every circle on a pipeline is a result in equilibrium found by CEM; signs and curved shapes are results, not steps. Links that call the same function carry the same coloured tag. Click a function in the side panel to see its definition and highlight its links. [`FUNCTIONS.md`](FUNCTIONS.md) lists the library, its rules and each case's pipeline as plain text an LLM can read.
