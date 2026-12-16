@@ -1,6 +1,6 @@
 {
  "v": 2,
- "savedAt": "2026-12-16T03:25:37.000Z",
+ "savedAt": "2026-12-16T03:49:54.000Z",
  "board": {
   "w": 2761,
   "h": 1957
@@ -1715,11 +1715,11 @@
    "a": "nmww5pp7ony",
    "b": "nmww5pojq8a",
    "k": "tr",
-   "l": "Merge(B=C; C=C′)",
+   "l": "Merge(B=C, C=C′)",
    "ar": "end",
    "bend": 0,
    "lp": 0.5,
-   "note": "The ends of the beam string land on the tops of the two columns."
+   "note": "The ends of the lens truss (B, C) land on the tops of the two columns (C, C′): the node pairs of this join."
   },
   {
    "id": "erewi12",
@@ -2239,11 +2239,11 @@
    "a": "nmww4dynka6",
    "b": "nmww4dx239p",
    "k": "comb",
-   "l": "Rotate(Y, θ=180°)",
+   "l": "Flip(XY, loads)",
    "ar": "none",
    "bend": 0,
    "lp": 0.5,
-   "note": "Related, not a step: T2 is T1 turned upside down; the red tie stays on the wide side."
+   "note": "Related, not a step: T2 is T1 flipped top to bottom with its loads flipped too — the signs stay the same, as P1 – P3."
   },
   {
    "id": "emxojbsdrxb",
@@ -2316,11 +2316,11 @@
    "a": "nma2b",
    "b": "nmww5pojq8a",
    "k": "tr",
-   "l": "Merge(C=B; C′=C)",
+   "l": "Merge(with MA4)",
    "ar": "end",
    "bend": 0,
    "lp": 0.5,
-   "note": "The tops of the two columns take the ends of the beam string."
+   "note": "The twin columns join MA4 at the node pairs given on MA4 → MA5."
   },
   {
    "id": "erp3wi1alt",
@@ -2422,8 +2422,8 @@
     "sig": "ExtendToSupport(node, direction, d | to ground)",
     "color": "#0f766e",
     "group": "Connectivity",
-    "short": "a member to a new node, along a reaction",
-    "def": "Grow a new member from a node in the vertical direction of its support reaction or of an external force: to the ground (a support, a leg, a pier) or by d (a hanger, a mast). Boundary with Connect: ExtendToSupport makes the new end node itself, along the vertical of a reaction or a load; Connect only joins nodes that already exist.",
+    "short": "a member to a new node, in a support direction",
+    "def": "Grow a new member from a node to a new node in the vertical direction of a support reaction or of an external force: either to the ground (a support, a leg, a pier) or by d (a hanger that carries the load the same way). Boundary with Connect: ExtendToSupport makes the new end node itself, along the vertical of a reaction or a load; Connect only joins nodes that already exist.",
     "steps": [
      "Pick the node(s), e.g. A or B, C.",
      "Write the direction (−Z = down) and either d or to ground.",

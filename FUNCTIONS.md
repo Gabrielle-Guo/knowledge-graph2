@@ -39,7 +39,7 @@ F3 Connect(node pairs): Join two existing nodes with a new member: close a shape
    1. Name each pair by its nodes, e.g. B-C or BCi-arch.
    2. Several pairs are separated by ;
    Grasshopper: Line. Equilibrium: A new member is a new load path.
-F4 ExtendToSupport(node, direction, d | to ground): Grow a new member from a node in the vertical direction of its support reaction or of an external force: to the ground (a support, a leg, a pier) or by d (a hanger, a mast). Boundary with Connect: ExtendToSupport makes the new end node itself, along the vertical of a reaction or a load; Connect only joins nodes that already exist.
+F4 ExtendToSupport(node, direction, d | to ground): Grow a new member from a node to a new node in the vertical direction of a support reaction or of an external force: either to the ground (a support, a leg, a pier) or by d (a hanger that carries the load the same way). Boundary with Connect: ExtendToSupport makes the new end node itself, along the vertical of a reaction or a load; Connect only joins nodes that already exist.
    1. Pick the node(s), e.g. A or B, C.
    2. Write the direction (−Z = down) and either d or to ground.
    3. The new end node takes the name of the node with g on the ground (Ag) or h for a hanger end (Bh).
@@ -68,7 +68,7 @@ F9 Rotate(part, axis, θ): Turn a whole part about an axis by θ.
    1. Pick the part and the axis (X, Y, Z or a named line).
    2. Write θ = ?; ± for copies turned opposite ways.
    Grasshopper: Rotate Axis. Equilibrium: The loads stay vertical, so a turned part can take a new form.
-   Values used so far: θ: 90° ×3, ±?, ? ×2, 180°
+   Values used so far: θ: 90° ×3, ±?, ? ×2
 F10 Flip(part, plane, loads): Mirror a part across a plane. The original is replaced; to keep both, Duplicate first. With loads, the loads are mirrored too.
    1. Pick the part and the plane (XY = top to bottom, YZ = left to right).
    2. Add loads if the loads flip with it.
@@ -77,7 +77,7 @@ F11 Merge(node = node): Make two nodes into one shared node. Use Merge only for 
    1. Name each pair, e.g. C = B′.
    2. Members that land on top of each other become one.
    Grasshopper: Combine & Clean. Equilibrium: Shared nodes pass force between the parts.
-   Values used so far: KB3: ?: ? · ?: ? ×3 · KB6: ?: ? · B: C, B · C: C′, C, B · KB7: ?: ? · SP4e: feet: wall corners · A1: A1 · A2: A2 · C′: C
+   Values used so far: KB3: ?: ? · ?: ? ×3 · KB6: ?: ? · B: C, B · C: C′, C · KB7: ?: ? · SP4e: feet: wall corners · A1: A1 · A2: A2
 ### Parameter · geometry
 F12 Asymmetric(node, direction, d): An asymmetric operation: move one node (or a few, by different amounts) so the form is no longer symmetric; the topology stays. Usually with an [intent] tag (WI2 → WI2a). Boundary with Scale: if any node moves differently from the rest (one side, one node, off-centre, different amounts), it is Asymmetric, even when the change is small.
    1. Pick the node(s), e.g. C or A, A′ with different values.
@@ -280,10 +280,10 @@ MA2b = Duplicate(MA2, n=2) → Flip(YZ, at mid-span) on MA2   # Twin columns
       why: Copy the tilted column and mirror the copy to the other end of the span.
 MA4 = ChangeForce(middle post, − → +) on MA3   # Lens truss
       why: The middle post changes from compression to tension; CEM finds the new form: the top chord rises to a ridge.
-MA5 = Merge(B=C; C=C′) on MA4   # Lens on Y-columns
-      why: The ends of the beam string land on the tops of the two columns.
-MA5 += Merge(C=B; C′=C) on MA2b
-      why: The tops of the two columns take the ends of the beam string.
+MA5 = Merge(B=C, C=C′) on MA4   # Lens on Y-columns
+      why: The ends of the lens truss (B, C) land on the tops of the two columns (C, C′): the node pairs of this join.
+MA5 += Merge(with MA4) on MA2b
+      why: The twin columns join MA4 at the node pairs given on MA4 → MA5.
 MA6 = Array(MA5, n=?, Y, d=?) → Connect(apexes) on MA5   # Bays in 3D
       why: Copies of the frame along the shed, joined at their apexes into a ridge.
 CASE = Materialize on MA6   # Chiasso shed (Robert Maillart), 1924
@@ -297,7 +297,7 @@ MA4 — MA2   # A constraint, not a transformation: the slope of MA2's tie match
 SP1b — SP3   # Related, not a step: SP3 shows one possible collection of the three basic types in a band.
 SP1c — SP3   # Related, not a step: SP3 shows one possible collection of the three basic types in a band.
 SP1 — SP3   # Related, not a step: SP3 shows one possible collection of the three basic types in a band.
-T1 — T2: Rotate(Y, θ=180°)   # Related, not a step: T2 is T1 turned upside down; the red tie stays on the wide side.
+T1 — T2: Flip(XY, loads)   # Related, not a step: T2 is T1 flipped top to bottom with its loads flipped too — the signs stay the same, as P1 – P3.
 
 ## Side links (how the members of a step come in, before they carry force; not steps)
 MI1a ⇠ HS1: Divide(BC, n=?; mast, n=?) → Connect(BCi-mast i)
