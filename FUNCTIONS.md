@@ -3,12 +3,12 @@
 Every transformation link in `knowledge-graph.json` is written with a small set of basic functions, in the spirit of basic Grasshopper components. Each built case can then be read as a short program: 2D prototype → steps → In-Between States → Materialize → built case.
 
 - **Two kinds of function.**
-  - *Connective way* changes the topology (which nodes there are, which members join them): **Divide** (new nodes along a member), **Split** (one node into two, joined by a member), **Connect** (a new member between two nodes), **Extend** (a member grown along a reaction or a load), **Remove**, **Duplicate** (one copy, 1 → 2), **Array** (more than two copies), **Move**, **Rotate**, **Flip** (mirror; the original goes) and **Merge** (two meeting nodes become one). Move, Rotate and Flip act on a whole part.
+  - *Connectivity* changes the topology (which nodes there are, which members join them): **Divide** (new nodes along a member), **Split** (one node into two, joined by a member), **Connect** (a new member between two nodes), **ExtendToSupport** (a member grown along a reaction or a load), **Remove**, **Duplicate** (one copy, 1 → 2), **Array** (more than two copies), **Move**, **Rotate**, **Flip** (mirror; the original goes) and **Merge** (two meeting nodes become one). Move, Rotate and Flip act on a whole part.
   - *Parameter* keeps the topology. Geometry: **Asymmetric** (move a node off symmetry, usually with an intent) and **Scale** (even, all or along one axis). Force: **ChangeForce** (a member from − to + or back) and **Load**.
 - **CEM after every step.** Every circle on a pipeline is a result in equilibrium, found by CEM (Combinatorial Equilibrium Modeling). Signs (+ tension, − compression) and curved shapes are CEM results written on the circle, not steps.
 - **Single functions where possible**; chain up to three with → only when a step needs them together (e.g. `Divide → Connect → Load`). One call can act on several objects, separated by `;`.
 - **Duplicate or Array only when the copies end up in the same circle.** When a part comes from another circle, link that circle: the link already brings a fresh copy (one more T1 into SM1).
-- **Boundaries between look-alike functions:** Scale if every length changes by one factor per axis, otherwise Asymmetric; Move for a whole part moved rigidly, Asymmetric for single nodes; Extend when the member makes its own new end node along a reaction or a load, Connect when both nodes already exist; Duplicate for one copy, Array for more than two; Split turns a node into two, Divide adds nodes along a member.
+- **Boundaries between look-alike functions:** Scale if every length changes by one factor per axis, otherwise Asymmetric; Move for a whole part moved rigidly, Asymmetric for single nodes; ExtendToSupport when the member makes its own new end node along a reaction or a load, Connect when both nodes already exist; Duplicate for one copy, Array for more than two; Split turns a node into two, Divide adds nodes along a member.
 - **Joins:** where parts join, each incoming link says how its part joins (Merge or Connect).
 - `?` is a value still to fill; `≈` is a measured value. `[intent: type]` marks a step chosen for an architectural reason. `+=` means a circle has a second incoming link. Each step has a `why:` line.
 - **Related links** (thin lines) are relations, not steps, e.g. `Flip(XY, loads)` between the basic shapes. **Alternative routes** (dashed) reach a circle another way and are listed after their pipeline. **Side links** (dotted) show how the members of a step come in before they carry force (grey 0); they are not steps.
@@ -19,10 +19,10 @@ Every transformation link in `knowledge-graph.json` is written with a small set 
 
 Axes and node names: X = span, Y = depth, Z = up (as in Rhino). 2D prototypes are drawn in the XZ plane, so a turn inside the drawing is a rotation about Y. Node names are fixed from the prototypes and kept through every step: apex or tip A, supports or base corners B (left) and C (right). Members are named by their end nodes (AB, AC, BC). Divide numbers its nodes from the first-named end (BC1, BC2 …; BCi = each of them); copies get primes (A′, A″); a ground node takes the name of the node above it with g (Ag).
 
-How a link is written: 1. Two kinds of function. Connective way decides which nodes there are and what connects to what (the topology): Divide, Split, Connect, Extend, Remove, Duplicate, Array, Move, Rotate, Flip, Merge. Parameter keeps the topology and changes either the geometry (Asymmetric, usually with an intent; Scale, even) or the forces (ChangeForce, Load). 2. Every circle on a pipeline is a result in equilibrium found by CEM (Combinatorial Equilibrium Modeling). Signs (+ tension, − compression) and curved shapes are CEM results written on the circle; they are not a step. 3. Write a step as single functions where possible. Chain up to three with → only when the step needs them together, e.g. Divide → Connect → Load. 4. One call can act on several objects, each with its own values, separated by ;  e.g. Asymmetric(A, d1=?; A′, d2=?). 5. A special case is the same function with a special value (Divide n=2 = the middle node; Rotate θ=180°), so equal templates show the family across cases. 6. Order: the symmetric connective way first, then the asymmetry, then what closes it. 7. [intent: type] after a function marks a step chosen for an architectural reason (use, span, light, form, site, construction). 8. Write ? for a value still to fill and ≈ for a measured one; name every number (n=, θ=, d=, s=, F=). 9. Duplicate (or Array) only when the copies end up in the same circle; when a part comes from another circle, link that circle — the link already brings a fresh copy (one more T1 into SM1). Where parts join, each incoming link says how its part joins (Merge or Connect); base marks a part that stays as it is. 10. Each link has a note: what this step does in this case. 11. An alternative route (dashed link) reaches the same circle another way; it is a substitute, not a step, and is listed after the pipeline. 12. A side link (dotted) shows how the members of a step come in before they carry force (grey 0); it is not a step, and its circle is not on the pipeline. 13. Boundaries between look-alike functions: Scale if every length changes by one factor per axis, otherwise Asymmetric; Move for a whole part moved rigidly, Asymmetric for single nodes; Extend when the member makes its own new end node along a reaction or a load, Connect when both nodes already exist; Duplicate for one copy, Array for more than two; Split turns a node into two, Divide adds nodes along a member.
+How a link is written: 1. Two kinds of function. Connectivity decides which nodes there are and what connects to what (the topology): Divide, Split, Connect, ExtendToSupport, Remove, Duplicate, Array, Move, Rotate, Flip, Merge. Parameter keeps the topology and changes either the geometry (Asymmetric, usually with an intent; Scale, even) or the forces (ChangeForce, Load). 2. Every circle on a pipeline is a result in equilibrium found by CEM (Combinatorial Equilibrium Modeling). Signs (+ tension, − compression) and curved shapes are CEM results written on the circle; they are not a step. 3. Write a step as single functions where possible. Chain up to three with → only when the step needs them together, e.g. Divide → Connect → Load. 4. One call can act on several objects, each with its own values, separated by ;  e.g. Asymmetric(A, d1=?; A′, d2=?). 5. A special case is the same function with a special value (Divide n=2 = the middle node; Rotate θ=180°), so equal templates show the family across cases. 6. Order: the symmetric connectivity first, then the asymmetry, then what closes it. 7. [intent: type] after a function marks a step chosen for an architectural reason (use, span, light, form, site, construction). 8. Write ? for a value still to fill and ≈ for a measured one; name every number (n=, θ=, d=, s=, F=). 9. Duplicate (or Array) only when the copies end up in the same circle; when a part comes from another circle, link that circle — the link already brings a fresh copy (one more T1 into SM1). Where parts join, each incoming link says how its part joins (Merge or Connect); base marks a part that stays as it is. 10. Each link has a note: what this step does in this case. 11. An alternative route (dashed link) reaches the same circle another way; it is a substitute, not a step, and is listed after the pipeline. 12. A side link (dotted) shows how the members of a step come in before they carry force (grey 0); it is not a step, and its circle is not on the pipeline. 13. Boundaries between look-alike functions: Scale if every length changes by one factor per axis, otherwise Asymmetric; Move for a whole part moved rigidly, Asymmetric for single nodes; ExtendToSupport when the member makes its own new end node along a reaction or a load, Connect when both nodes already exist; Duplicate for one copy, Array for more than two; Split turns a node into two, Divide adds nodes along a member.
 
 ## Functions
-### Connective way
+### Connectivity
 F1 Divide(member, n): Add n − 1 new nodes on a member, splitting it into n parts. The new nodes are then connected or loaded.
    1. Pick the member by its end nodes, e.g. BC (or AB, AC for two at once).
    2. Add the nodes BC1 … BC(n−1), numbered from the first-named end (B). BCi means each of them.
@@ -35,11 +35,11 @@ F2 Split(node, k, d): Turn one node into k nodes, set them apart by d and join t
    3. The member A′–A″ comes with the split; the old members stay with the copy on their side.
    Grasshopper: Duplicate point + Line. Equilibrium: A new member and a new node change the load paths: CEM finds the new form.
    Values used so far: k: 2 ×4 · d: ? ×4
-F3 Connect(node pairs): Join two existing nodes with a new member: close a shape, brace it, hang it, tie copies together. Boundary with Extend: both nodes must already exist (from Divide, Split, a copy or the prototype); a member to a new node along a reaction or load is Extend.
+F3 Connect(node pairs): Join two existing nodes with a new member: close a shape, brace it, hang it, tie copies together. Boundary with ExtendToSupport: both nodes must already exist (from Divide, Split, a copy or the prototype); a member to a new node along a reaction or load is ExtendToSupport.
    1. Name each pair by its nodes, e.g. B-C or BCi-arch.
    2. Several pairs are separated by ;
    Grasshopper: Line. Equilibrium: A new member is a new load path.
-F4 Extend(node, direction, d | to ground): Grow a new member from a node in the vertical direction of its support reaction or of an external force: to the ground (a support, a leg, a pier) or by d (a hanger, a mast). Boundary with Connect: Extend makes the new end node itself, along the vertical of a reaction or a load; Connect only joins nodes that already exist.
+F4 ExtendToSupport(node, direction, d | to ground): Grow a new member from a node in the vertical direction of its support reaction or of an external force: to the ground (a support, a leg, a pier) or by d (a hanger, a mast). Boundary with Connect: ExtendToSupport makes the new end node itself, along the vertical of a reaction or a load; Connect only joins nodes that already exist.
    1. Pick the node(s), e.g. A or B, C.
    2. Write the direction (−Z = down) and either d or to ground.
    3. The new end node takes the name of the node with g on the ground (Ag) or h for a hanger end (Bh).
@@ -103,11 +103,11 @@ Materialize: from the last diagram to the built case (material, sections, joints
 
 ## HSBC Main Building, 1985
 P2 = Triangular tent   # 2D prototype · signs: AB +, AC +, BC −
-HS1 = Divide(BC, n=2) → Connect(A-BC1) → Extend(BC1, −Z, to ground) on P2   # Umbrella
+HS1 = Divide(BC, n=2) → Connect(A-BC1) → ExtendToSupport(BC1, −Z, to ground) on P2   # Umbrella
       why: Divide the base at its middle, connect it to the apex, and extend it down to the ground: the mast that holds the umbrella.
 HS2 = Duplicate(HS1, n=2) → Move(X, d=?) → Merge(C=B′) on HS1   # Twin umbrellas
       why: Two umbrellas side by side; the corner between them becomes one node (C = B′).
-HS3 = Extend(B, C, C′, −Z, d=?) on HS2   # Hung floors
+HS3 = ExtendToSupport(B, C, C′, −Z, d=?) on HS2   # Hung floors
       why: Extend a hanger down from each base corner (B, the shared corner C = B′, and C′), along the hung load: the hangers that carry the floors.
 HS5c = Array(HS3, n=?, Z, d=?) → Merge(masts) on HS3   # Separate tiers
       why: Stack copies of the tier; the copies share the masts, and every tier hangs from its own hat truss.
@@ -119,7 +119,7 @@ CASE = Materialize on HS7   # HSBC Main Building, 1985
 
 ## Millau Viaduct, 2004
 P2 = Triangular tent   # 2D prototype · signs: AB +, AC +, BC −
-HS1 = Divide(BC, n=2) → Connect(A-BC1) → Extend(BC1, −Z, to ground) on P2   # Umbrella
+HS1 = Divide(BC, n=2) → Connect(A-BC1) → ExtendToSupport(BC1, −Z, to ground) on P2   # Umbrella
       why: Divide the base at its middle, connect it to the apex, and extend it down to the ground: the mast that holds the umbrella.
 MI1 = Divide(BC, n=?; mast, n=?) → Connect(BCi-mast i) → Load(BCi, F=?, −Z) on HS1   # Cable fan
       why: Divide the deck and the mast, stay each deck node from a mast node (the outer ones highest) and load every deck node: a cable fan.
@@ -141,7 +141,7 @@ KB2 = Duplicate(P1, n=2) → Rotate(Z, θ=90°) → Merge(A=A) on P1   # Crossed
       why: A copy of P1 turned 90° about the vertical axis through the apex, sharing the apex: two triangles crossed at 90°, four legs.
 SP4d = Asymmetric(A, X, −Z, d=?) on KB2   # Flat crossed frames
       why: An asymmetric operation: the apex moves down and off-centre, so the crossed frames are almost flat and uneven, and fit within the depth of the roof.
-SP4e = Extend(B, C, B′, C′, −Z, to ground) on SP4d   # Crossed frames
+SP4e = ExtendToSupport(B, C, B′, C′, −Z, to ground) on SP4d   # Crossed frames
       why: Extend a leg down from each corner to the ground, along its reaction. These are the roof frames; in SP5 their legs land on the wall corners.
 SP5 = Merge(SP4e: feet=wall corners) on SP4e   # Folded lattice box
       why: The crossed roof frames land with their feet on the corners of the four facades, which constrain them.
@@ -195,7 +195,7 @@ IG3 = Array(T3, n=3, along curve) → Merge(B=B′=B″; C=C′=C″) on T3   # 
       why: Three arches arrayed along a curve between the same two ends: the middle one is the spine, the outer two the edges; their ends merge.
 IG4 = Connect(cables: arch nodes i – arch′ nodes i) on IG3   # Cable net
       why: Connect the nodes of the two arches with cables: the roof net.
-IG5 = Extend(lower arch nodes, −Z, to ground) on IG4   # Net tied to ground
+IG5 = ExtendToSupport(lower arch nodes, −Z, to ground) on IG4   # Net tied to ground
       why: From each node of the lower arch, a tie down to the ground along its reaction.
 IG6 = Load(roof nodes, F=?, −Z) on IG5   # Curved cables
       why: The roof load on the nodes of the cable net: the cables curve, and the top cable is in tension.
@@ -244,11 +244,11 @@ T2 = Split(A, k=2, d=?) on P3   # Arch-cable inverted
       why: Split the apex into two nodes A1 and A2, d apart, joined by the new member A1–A2: the shape loses its tip and the load goes to two nodes.
 WI1 = Scale(T2, Z, s=?) on T2   # Flat trapezoid
       why: Scale T2 down in height (Z) only: the same inverted trapezoid, flatter — the flat canopy section.
-WI2 = Extend(A1, A2, −Z, to ground) on WI1   # Canopy on posts
+WI2 = ExtendToSupport(A1, A2, −Z, to ground) on WI1   # Canopy on posts
       why: Extend both feet down to the ground, along their reactions: two columns.
 WI2a = Asymmetric(C, +X, d=?) [intent: use] on WI2   # Long arm [intent]
       why: Asymmetry first, in the section: the arm towards C becomes long so people waiting stay under the roof. The short side B now lifts.
-WI2b = Load(C, F=?, −Z) → Extend(B, −Z, to ground) on WI2a   # Tied down at B
+WI2b = Load(C, F=?, −Z) → ExtendToSupport(B, −Z, to ground) on WI2a   # Tied down at B
       why: The bigger load at the end of the long arm comes first: it is why B lifts. Extend B down to the ground, along its reaction: B is tied straight down.
 WI2c = Divide(B-Bg, n=2) → Connect(T-A1) [intent: use] on WI2b   # Tied down at T [intent]
       why: Intent, not structure: a post at the edge is in the way of people waiting. Divide B’s tie at T and connect T to A1; CEM moves T a little to the right to find the new reaction, so the tie lands under the roof.
@@ -263,7 +263,7 @@ WI1 = Split(A, k=2, d=?) on P3   # Flat trapezoid
 ## Chiasso shed (Robert Maillart), 1924
 P3 = Triangular V-strut   # 2D prototype · signs: AB −, AC −, BC +
 V1 = Two-bar hanger   # 2D prototype · signs: AB +, AC +
-MA1 = Extend(A, −Z, to ground) on P3   # Y-column
+MA1 = ExtendToSupport(A, −Z, to ground) on P3   # Y-column
       why: Extend the tip down to the ground, along its reaction: the column.
 P4 = Connect(B-C) on V1   # Triangular cable · signs: AB +, AC +, BC −
       why: Close the v with a member between its tops: the two hangers pull inward, so B–C is a strut (−) — the triangular cable P4.

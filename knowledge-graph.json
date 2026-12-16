@@ -1,6 +1,6 @@
 {
  "v": 2,
- "savedAt": "2026-12-16T02:58:01.000Z",
+ "savedAt": "2026-12-16T02:59:49.000Z",
  "board": {
   "w": 2761,
   "h": 1957
@@ -1553,7 +1553,7 @@
    "a": "nmww4d861zf",
    "b": "nmww4h57fnh",
    "k": "tr",
-   "l": "Divide(BC, n=2) → Connect(A-BC1) → Extend(BC1, −Z, to ground)",
+   "l": "Divide(BC, n=2) → Connect(A-BC1) → ExtendToSupport(BC1, −Z, to ground)",
    "ar": "end",
    "bend": 0,
    "lp": 0.6,
@@ -1671,7 +1671,7 @@
    "a": "nmww4d9l7wp",
    "b": "nmww5powozn",
    "k": "tr",
-   "l": "Extend(A, −Z, to ground)",
+   "l": "ExtendToSupport(A, −Z, to ground)",
    "ar": "end",
    "bend": 0,
    "lp": 0.6,
@@ -1729,7 +1729,7 @@
    "a": "nrewi1",
    "b": "nmww5egwkut",
    "k": "tr",
-   "l": "Extend(A1, A2, −Z, to ground)",
+   "l": "ExtendToSupport(A1, A2, −Z, to ground)",
    "note": "Extend both feet down to the ground, along their reactions: two columns."
   },
   {
@@ -1748,7 +1748,7 @@
    "a": "nmwx68tg39f",
    "b": "nrehs2",
    "k": "tr",
-   "l": "Extend(B, C, C′, −Z, d=?)",
+   "l": "ExtendToSupport(B, C, C′, −Z, d=?)",
    "ar": "end",
    "bend": 0,
    "lp": 0.5,
@@ -1954,7 +1954,7 @@
    "a": "nwi2a",
    "b": "nwi2b",
    "k": "tr",
-   "l": "Load(C, F=?, −Z) → Extend(B, −Z, to ground)",
+   "l": "Load(C, F=?, −Z) → ExtendToSupport(B, −Z, to ground)",
    "ar": "end",
    "bend": 0,
    "lp": 0.5,
@@ -1976,7 +1976,7 @@
    "a": "nmwxbfm2s3d",
    "b": "nig5load",
    "k": "tr",
-   "l": "Extend(lower arch nodes, −Z, to ground)",
+   "l": "ExtendToSupport(lower arch nodes, −Z, to ground)",
    "ar": "end",
    "bend": 0,
    "lp": 0.5,
@@ -2173,7 +2173,7 @@
    "a": "nmxo3wnsn2j",
    "b": "nmwx6nmgeec",
    "k": "tr",
-   "l": "Extend(B, C, B′, C′, −Z, to ground)",
+   "l": "ExtendToSupport(B, C, B′, C′, −Z, to ground)",
    "ar": "end",
    "bend": 0,
    "lp": 0.5,
@@ -2363,7 +2363,7 @@
  },
  "functions": {
   "axes": "X = span, Y = depth, Z = up (as in Rhino). 2D prototypes are drawn in the XZ plane, so a turn inside the drawing is a rotation about Y. Node names are fixed from the prototypes and kept through every step: apex or tip A, supports or base corners B (left) and C (right). Members are named by their end nodes (AB, AC, BC). Divide numbers its nodes from the first-named end (BC1, BC2 …; BCi = each of them); copies get primes (A′, A″); a ground node takes the name of the node above it with g (Ag).",
-  "rules": "1. Two kinds of function. Connective way decides which nodes there are and what connects to what (the topology): Divide, Split, Connect, Extend, Remove, Duplicate, Array, Move, Rotate, Flip, Merge. Parameter keeps the topology and changes either the geometry (Asymmetric, usually with an intent; Scale, even) or the forces (ChangeForce, Load). 2. Every circle on a pipeline is a result in equilibrium found by CEM (Combinatorial Equilibrium Modeling). Signs (+ tension, − compression) and curved shapes are CEM results written on the circle; they are not a step. 3. Write a step as single functions where possible. Chain up to three with → only when the step needs them together, e.g. Divide → Connect → Load. 4. One call can act on several objects, each with its own values, separated by ;  e.g. Asymmetric(A, d1=?; A′, d2=?). 5. A special case is the same function with a special value (Divide n=2 = the middle node; Rotate θ=180°), so equal templates show the family across cases. 6. Order: the symmetric connective way first, then the asymmetry, then what closes it. 7. [intent: type] after a function marks a step chosen for an architectural reason (use, span, light, form, site, construction). 8. Write ? for a value still to fill and ≈ for a measured one; name every number (n=, θ=, d=, s=, F=). 9. Duplicate (or Array) only when the copies end up in the same circle; when a part comes from another circle, link that circle — the link already brings a fresh copy (one more T1 into SM1). Where parts join, each incoming link says how its part joins (Merge or Connect); base marks a part that stays as it is. 10. Each link has a note: what this step does in this case. 11. An alternative route (dashed link) reaches the same circle another way; it is a substitute, not a step, and is listed after the pipeline. 12. A side link (dotted) shows how the members of a step come in before they carry force (grey 0); it is not a step, and its circle is not on the pipeline. 13. Boundaries between look-alike functions: Scale if every length changes by one factor per axis, otherwise Asymmetric; Move for a whole part moved rigidly, Asymmetric for single nodes; Extend when the member makes its own new end node along a reaction or a load, Connect when both nodes already exist; Duplicate for one copy, Array for more than two; Split turns a node into two, Divide adds nodes along a member.",
+  "rules": "1. Two kinds of function. Connectivity decides which nodes there are and what connects to what (the topology): Divide, Split, Connect, ExtendToSupport, Remove, Duplicate, Array, Move, Rotate, Flip, Merge. Parameter keeps the topology and changes either the geometry (Asymmetric, usually with an intent; Scale, even) or the forces (ChangeForce, Load). 2. Every circle on a pipeline is a result in equilibrium found by CEM (Combinatorial Equilibrium Modeling). Signs (+ tension, − compression) and curved shapes are CEM results written on the circle; they are not a step. 3. Write a step as single functions where possible. Chain up to three with → only when the step needs them together, e.g. Divide → Connect → Load. 4. One call can act on several objects, each with its own values, separated by ;  e.g. Asymmetric(A, d1=?; A′, d2=?). 5. A special case is the same function with a special value (Divide n=2 = the middle node; Rotate θ=180°), so equal templates show the family across cases. 6. Order: the symmetric connectivity first, then the asymmetry, then what closes it. 7. [intent: type] after a function marks a step chosen for an architectural reason (use, span, light, form, site, construction). 8. Write ? for a value still to fill and ≈ for a measured one; name every number (n=, θ=, d=, s=, F=). 9. Duplicate (or Array) only when the copies end up in the same circle; when a part comes from another circle, link that circle — the link already brings a fresh copy (one more T1 into SM1). Where parts join, each incoming link says how its part joins (Merge or Connect); base marks a part that stays as it is. 10. Each link has a note: what this step does in this case. 11. An alternative route (dashed link) reaches the same circle another way; it is a substitute, not a step, and is listed after the pipeline. 12. A side link (dotted) shows how the members of a step come in before they carry force (grey 0); it is not a step, and its circle is not on the pipeline. 13. Boundaries between look-alike functions: Scale if every length changes by one factor per axis, otherwise Asymmetric; Move for a whole part moved rigidly, Asymmetric for single nodes; ExtendToSupport when the member makes its own new end node along a reaction or a load, Connect when both nodes already exist; Duplicate for one copy, Array for more than two; Split turns a node into two, Divide adds nodes along a member.",
   "ruleList": [],
   "list": [
    {
@@ -2371,7 +2371,7 @@
     "name": "Divide",
     "sig": "Divide(member, n)",
     "color": "#1d4ed8",
-    "group": "Connective way",
+    "group": "Connectivity",
     "short": "new nodes along a member",
     "def": "Add n − 1 new nodes on a member, splitting it into n parts. The new nodes are then connected or loaded.",
     "steps": [
@@ -2388,7 +2388,7 @@
     "name": "Split",
     "sig": "Split(node, k, d)",
     "color": "#0369a1",
-    "group": "Connective way",
+    "group": "Connectivity",
     "short": "one node into two, joined by a member",
     "def": "Turn one node into k nodes, set them apart by d and join them with a new member: the split already includes the connection between the two points (cuts an apex off, P1 → T1). Boundary with Divide: Split turns an existing node into two joined by a member; Divide adds new nodes along a member.",
     "steps": [
@@ -2405,9 +2405,9 @@
     "name": "Connect",
     "sig": "Connect(node pairs)",
     "color": "#334155",
-    "group": "Connective way",
+    "group": "Connectivity",
     "short": "a new member between two nodes that already exist",
-    "def": "Join two existing nodes with a new member: close a shape, brace it, hang it, tie copies together. Boundary with Extend: both nodes must already exist (from Divide, Split, a copy or the prototype); a member to a new node along a reaction or load is Extend.",
+    "def": "Join two existing nodes with a new member: close a shape, brace it, hang it, tie copies together. Boundary with ExtendToSupport: both nodes must already exist (from Divide, Split, a copy or the prototype); a member to a new node along a reaction or load is ExtendToSupport.",
     "steps": [
      "Name each pair by its nodes, e.g. B-C or BCi-arch.",
      "Several pairs are separated by ;"
@@ -2418,12 +2418,12 @@
    },
    {
     "id": "F4",
-    "name": "Extend",
-    "sig": "Extend(node, direction, d | to ground)",
+    "name": "ExtendToSupport",
+    "sig": "ExtendToSupport(node, direction, d | to ground)",
     "color": "#0f766e",
-    "group": "Connective way",
+    "group": "Connectivity",
     "short": "a member from one node to a new node, along a reaction or a load",
-    "def": "Grow a new member from a node in the vertical direction of its support reaction or of an external force: to the ground (a support, a leg, a pier) or by d (a hanger, a mast). Boundary with Connect: Extend makes the new end node itself, along the vertical of a reaction or a load; Connect only joins nodes that already exist.",
+    "def": "Grow a new member from a node in the vertical direction of its support reaction or of an external force: to the ground (a support, a leg, a pier) or by d (a hanger, a mast). Boundary with Connect: ExtendToSupport makes the new end node itself, along the vertical of a reaction or a load; Connect only joins nodes that already exist.",
     "steps": [
      "Pick the node(s), e.g. A or B, C.",
      "Write the direction (−Z = down) and either d or to ground.",
@@ -2438,7 +2438,7 @@
     "name": "Remove",
     "sig": "Remove(members)",
     "color": "#64748b",
-    "group": "Connective way",
+    "group": "Connectivity",
     "short": "take members out",
     "def": "Delete members (or nodes with their members). Usually followed by Connect or Merge, which joins the structure in a new way.",
     "steps": [
@@ -2454,7 +2454,7 @@
     "name": "Duplicate",
     "sig": "Duplicate(part, n=2)",
     "color": "#4338ca",
-    "group": "Connective way",
+    "group": "Connectivity",
     "short": "one copy of a part (1 → 2)",
     "def": "Make one copy of a part, so there are two in the same circle. The copy is then moved, rotated or flipped into place and connected or merged: it works on the global structure. When a part comes from another circle, link that circle instead: the link already brings a fresh copy. Boundary with Array: one copy (two in all) is Duplicate; more than two at an equal step is Array.",
     "steps": [
@@ -2470,7 +2470,7 @@
     "name": "Array",
     "sig": "Array(part, n, axis, d | θ)",
     "color": "#6d28d9",
-    "group": "Connective way",
+    "group": "Connectivity",
     "short": "many copies at an equal step (n > 2)",
     "def": "Make more than two copies at an equal step: along an axis by d (a row, a stack) or around an axis by θ (a ring).",
     "steps": [
@@ -2486,7 +2486,7 @@
     "name": "Move",
     "sig": "Move(part, direction, d)",
     "color": "#ea580c",
-    "group": "Connective way",
+    "group": "Connectivity",
     "short": "move a whole part",
     "def": "Move a whole part (a copy, a frame) rigidly by d; its shape stays. To move single nodes off symmetry, use Asymmetric; to change sizes evenly, use Scale. Boundary with Asymmetric: Move shifts a whole part rigidly and its shape stays; moving single nodes is Asymmetric.",
     "steps": [
@@ -2502,7 +2502,7 @@
     "name": "Rotate",
     "sig": "Rotate(part, axis, θ)",
     "color": "#be123c",
-    "group": "Connective way",
+    "group": "Connectivity",
     "short": "turn a whole part",
     "def": "Turn a whole part about an axis by θ.",
     "steps": [
@@ -2518,7 +2518,7 @@
     "name": "Flip",
     "sig": "Flip(part, plane, loads)",
     "color": "#7c2d12",
-    "group": "Connective way",
+    "group": "Connectivity",
     "short": "mirror a part; the original goes",
     "def": "Mirror a part across a plane. The original is replaced; to keep both, Duplicate first. With loads, the loads are mirrored too.",
     "steps": [
@@ -2534,7 +2534,7 @@
     "name": "Merge",
     "sig": "Merge(node = node)",
     "color": "#1e3a8a",
-    "group": "Connective way",
+    "group": "Connectivity",
     "short": "two meeting nodes become one",
     "def": "Make two nodes that meet into one shared node: joins a moved part to the rest.",
     "steps": [

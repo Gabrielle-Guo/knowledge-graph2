@@ -2,8 +2,9 @@
 
 The knowledge graph (`knowledge-graph.html`, `knowledge-graph.json`) and its function library (`FUNCTIONS.md`). Newest first. Each entry names the library version the graph uses, so a version can be cited.
 
-## 2026-12-16 · library v17
+## 2026-12-16 · library v18
 
+- Renamed: Connective way → **Connectivity**; Extend → **ExtendToSupport**.
 - Side circles MA3a and ST3a deleted; MI1a stays as the one side link.
 
 ## 2026-12-15 · library v17 · tag `v2026.12.15`
