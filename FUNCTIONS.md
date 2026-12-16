@@ -28,7 +28,7 @@ F1 Divide(member, n): Add n − 1 new nodes on a member, splitting it into n par
    2. Add the nodes BC1 … BC(n−1), numbered from the first-named end (B). BCi means each of them.
    3. Special value: n = 2 gives one node, BC1, the midpoint.
    Grasshopper: Divide Curve. Equilibrium: The new nodes are straight-through joints until they are connected or loaded.
-   Values used so far: n: 2 ×4, 8 ×2, ? ×5, 3 ×2
+   Values used so far: n: 2 ×3, ? ×5, 8, 3
 F2 Split(node, k, d): Turn one node into k nodes, set them apart by d and join them with a new member: the split already includes the connection between the two points (cuts an apex off, P1 → T1). Boundary with Divide: Split turns an existing node into two joined by a member; Divide adds new nodes along a member.
    1. Pick the node, e.g. A.
    2. Write k (usually 2) and the distance d between the new nodes A′ and A″.
@@ -295,10 +295,6 @@ SP1 — SP3   # Related, not a step: SP3 shows one possible collection of the th
 T1 — T2: Rotate(Y, θ=180°)   # Related, not a step: T2 is T1 turned upside down; the red tie stays on the wide side.
 
 ## Side links (how the members of a step come in, before they carry force; not steps)
-MA3a ⇠ P4: Divide(BC, n=8) → Connect(BCi-cable)
-      why: How the posts come in: the strut divided and posts down to the cable, before they carry force (0). Not a step.
 MI1a ⇠ HS1: Divide(BC, n=?; mast, n=?) → Connect(BCi-mast i)
       why: How the stays come in: deck and mast divided and stays in, before they carry force (0). Not a step.
-ST3a ⇠ P3: Divide(AB, AC, n=2; BC, n=3) → Connect(AB1-BC1; AC1-BC2)
-      why: How the branches come in: sides and top divided and branch members in, before they carry force (0). Not a step.
 ```
